@@ -79,7 +79,9 @@ async function loadAll(){
     try{ const mk = ((await inTime(Promise.resolve(C.list("merged:")), LOAD_MS)) || []).map(k => typeof k === "string" ? k : k && (k.name || k.key)).filter(Boolean);
       merged = new Set(mk.map(k => k.slice(7))); }catch(e){}
     const people = (got || []).map(asObj).filter(r => r && r.id && r.approved === true && !r.rejected && !r.archived && !merged.has(r.id));
-    const want = []; people.forEach(r => (C.keys ? C.keys(r.id) : []).forEach(k => want.push([r.id, k])));
+    // (trainee:<id> is read again with the grades: it always exists, so a 100-key read that comes back all empty is a failed
+    // one, never a block of trainees who simply have no grades yet)
+    const want = []; people.forEach(r => ["trainee:" + r.id].concat((C.keys ? C.keys(r.id) : []).filter(k => k !== "trainee:" + r.id)).forEach(k => want.push([r.id, k])));
     const vals = want.length ? await inTime(Promise.resolve(C.getMany(want.map(x => x[1]))), LOAD_MS * 2) : [];
     // a background read whose grades came back empty where the last read found some: failed, the rows shown stay
     if(bg && want.length && !answered(want, vals)) throw new Error("the grades didn't come back");

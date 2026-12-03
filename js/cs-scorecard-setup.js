@@ -5,10 +5,8 @@
    Every approved trainee (trainee:<id>, written by the Worker when the LSH Training Portal signs them in) is on the
    trainer's 🏅 Scorecards by themselves, in their batch, read again once a minute while the page is open.
 
-   It reads, per trainee: trainee:<id> (dayProgress) and progress:<id> (practice, answerGrades, answers, desk), in one
-   get-many. (trainee:<id> is asked for again with the progress record so that every 100-key request holds records that
-   exist: the standard takes a request whose every key came back empty for one that failed, and before anyone has
-   practised, every progress record is still empty.)
+   It reads, per trainee: trainee:<id> (dayProgress; the standard reads it with the grades) and progress:<id> (practice,
+   answerGrades, answers, desk), in one get-many.
    CSScoreSource.list / getMany are the store reads (the Worker's /api/storage/list and /api/storage/get-many).
    ============================================================ */
 (function(){
@@ -48,7 +46,7 @@ LSHScorecard.setup({
   course: COURSE().title,
   pass: CSScore.PASS,
   days: () => COURSE().days.map((d) => ({ n: d.day, title: d.title })),
-  keys: (id) => ["trainee:" + id, "progress:" + id],
+  keys: (id) => ["progress:" + id],
   compute,
   list: (prefix) => SRC.list(prefix),
   getMany: (keys) => SRC.getMany(keys),
