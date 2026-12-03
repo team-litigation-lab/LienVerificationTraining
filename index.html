@@ -602,8 +602,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 <script src="/js/lv-practice.js?v=2026.11.27a"></script>
 <script src="/js/cs-presenter.js?v=2026.11.27h-gold"></script>
 <script src="/js/cs-videos.js?v=2026.11.27k"></script>
-<script src="/js/cs-scorecard.js?v=2026.11.27i"></script>
+<script src="/js/cs-scorecard.js?v=2026.11.28-std"></script>
 <script src="/js/cs-course.js?v=2026.11.27p"></script>
+<script src="/js/lsh-scorecard.js?v=2026.11.28-std"></script>
+<script src="/js/cs-scorecard-setup.js?v=2026.11.28-std"></script>
 <script src="/js/ln-desk-cases.js?v=2026.11.12"></script>
 <style>html.lsh-booting #app{visibility:hidden;}</style>
 <script>document.documentElement.classList.add("lsh-booting");setTimeout(function(){document.documentElement.classList.remove("lsh-booting");},4000);</script>
@@ -618,7 +620,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
    repo) expects of an engine: state, render(), goto(), authStatus(), logout(), setAdminToken(),
    setTraineeToken(), submitLogin() and resumeWhereLeftOff().
    ============================================================ */
-const APP_BUILD = "2026.11.27-17";
+const APP_BUILD = "2026.11.28-1";
 const PORTAL_HOME = "https://cm-training-activity.pages.dev/";
 const LOGO_FULL_SRC = "/js/lsh-logo-dark.png";
 const COURSE = window.LN_COURSE;
@@ -821,7 +823,7 @@ function topbar(){
   if(state.isAdmin || state.traineeId){
     nav.push(`<button class="${state.view === "dashboard" ? "active" : ""}" onclick="goto('dashboard')">Dashboard</button>`);
     if(HAS_DESK()) nav.push(`<button class="${state.view === "desk" ? "active" : ""}" onclick="goto('desk')">🗂 Lien Desk</button>`);
-    nav.push(state.isAdmin ? `<button onclick="CSScore.openAdmin()">🏅 Scorecards</button>` : `<button class="${state.view === "scorecard" ? "active" : ""}" onclick="goto('scorecard')">🏅 Scorecard</button>`);
+    nav.push(state.isAdmin ? `<button class="${state.view === "scorecards" ? "active" : ""}" onclick="CSScore.openAdmin()">🏅 Scorecards</button>` : `<button class="${state.view === "scorecard" ? "active" : ""}" onclick="goto('scorecard')">🏅 Scorecard</button>`);
     if(state.isAdmin) nav.push(`<button class="${state.view === "admin" ? "active" : ""}" onclick="goto('admin')">🛡 Admin</button>`);
     nav.push(`<a class="nav-out" href="${PORTAL_HOME}">← 🎓 LSH Academy Index</a>`);
     nav.push(`<button onclick="logout()">Sign out</button>`);
@@ -1331,9 +1333,10 @@ function viewAdmin(){
   const all = state.admin.rows || [], P = state.admin.progress || {};
   const rows = all.map((r) => ({ r, s: CSScore.compute(r, P[r.id]) }));
   const f = state.admin.filter || "", q = (state.admin.q || "").toLowerCase(), bt = state.admin.batch || "";
-  const batches = [...new Set(all.map((r) => r.batch).filter(Boolean))].sort();
+  const bs = (b) => LSHScorecard.batchShow(b);   // one batch however its ID was typed (b 11-28-26, B281126 → B112826)
+  const batches = [...new Set(all.map((r) => bs(r.batch)).filter(Boolean))].sort();
   const count = (res) => rows.filter((x) => x.s.result === res).length;
-  const shown = rows.filter((x) => (!f || x.s.result === f) && (!bt || x.r.batch === bt) && (!q || (x.r.name || x.r.id).toLowerCase().includes(q)));
+  const shown = rows.filter((x) => (!f || x.s.result === f) && (!bt || bs(x.r.batch) === bt) && (!q || (x.r.name || x.r.id).toLowerCase().includes(q)));
   const tile = (res, label) => `<button type="button" class="ad-tile${f === res ? " on" : ""}" onclick="adminFilter('${res}')"><b>${res ? count(res) : rows.length}</b><span>${label}</span></button>`;
   const cell = (r, x) => { const d = COURSE.days.find((y) => y.day === x.day), st = dayStatus(d, r);
     return `<td class="ad-day">${typeof x.score === "number" ? `<b class="sc-num ${x.score >= CSScore.PASS ? "sc-ok-t" : "sc-bad-t"}">${x.score}</b>` : `<span class="sc-dash">—</span>`}
@@ -1345,7 +1348,7 @@ function viewAdmin(){
     : !all.length ? `<tr><td colspan="${COURSE.days.length + 5}">No trainees have opened this course yet. They appear here the first time they open it from the LSH Training Portal.</td></tr>`
     : !shown.length ? `<tr><td colspan="${COURSE.days.length + 5}">No trainee matches this filter.</td></tr>`
     : shown.map(({ r, s }) => `<tr class="${r.archived || r.rejected ? "ad-off" : ""}">
-        <td class="ad-name"><b>${esc(r.name || r.id)}</b><small>${esc(r.batch || "")}${r.lastActive ? ` · active ${esc(new Date(r.lastActive).toLocaleDateString())}` : ""}${r.archived || r.rejected ? " · access removed" : ""}</small></td>
+        <td class="ad-name"><b>${esc(r.name || r.id)}</b><small>${esc(bs(r.batch))}${r.lastActive ? ` · active ${esc(new Date(r.lastActive).toLocaleDateString())}` : ""}${r.archived || r.rejected ? " · access removed" : ""}</small></td>
         ${s.days.map((x) => cell(r, x)).join("")}
         <td>${typeof s.average === "number" ? `<b class="sc-num ${s.average >= CSScore.PASS ? "sc-ok-t" : "sc-bad-t"}">${s.average}</b>` : `<span class="sc-dash">—</span>`}</td>
         <td><span class="sc-pill ${{ "Ready for certification": "sc-ok", "Needs work": "sc-bad", "In progress": "sc-mid" }[s.result] || "sc-none"}">${esc(s.result)}</span></td>
@@ -1353,10 +1356,10 @@ function viewAdmin(){
         <td><button class="btn btn-primary btn-sm" onclick="openTrainee('${esc(r.id)}')">▸ Open</button></td></tr>`).join("");
   const links = COURSE.days.map((d) => { const ms = d.modules.map((m, j) => !LINKED(m) ? "" : `<label class="field"><span>Module ${j + 1} · ${esc(modLabel(m))}: ${esc(m.title)} (blank = ${esc(m.link)})</span><input id="cl-${m.id}" value="${esc(((state.courseLinks || {})[m.id] || {}).link || "")}" placeholder="${m.kind === "video" ? "https://drive.google.com/file/d/…/view" : "https://www.canva.com/design/…/view"}"></label>`).join("");
     return ms ? `<h3 style="margin:14px 0 8px;font-size:16px;color:var(--navy)">Day ${d.day}: ${esc(d.title)}</h3>${ms}` : ""; }).join("");
-  return `<section class="page-hero"><p class="eyebrow">Admin</p><h1>🏅 Batch scorecard</h1><p class="lead">Every trainee once: each day's score, the result and what to check next. ▸ Open shows one trainee's Scorecard, Lien Desk case, answers and access in one place.</p></section>
+  return `<section class="page-hero"><p class="eyebrow">Admin</p><h1>👥 Trainees</h1><p class="lead">Every trainee who has opened this course, access removed or not: each day's score, the result and what to check next. ▸ Open shows one trainee's Scorecard, Lien Desk case, answers and access in one place. <button class="btn btn-primary btn-sm" onclick="CSScore.openAdmin()">🏅 Scorecards →</button></p></section>
     <section class="card sec" id="sc-admin">
       <div class="ad-tiles">${tile("", "Trainees")}${tile("Ready for certification", "Ready for certification")}${tile("Needs work", "Needs work")}${tile("In progress", "In progress")}${tile("Not started", "Not started")}</div>
-      <div class="ad-bar"><h2>🏅 Scorecards</h2>
+      <div class="ad-bar"><h2>👥 Trainees</h2>
         <input class="ad-q" type="search" placeholder="Search a name…" value="${esc(state.admin.q || "")}" oninput="adminSearch(this.value)">
         <select onchange="adminBatch(this.value)"><option value="">All batches</option>${batches.map((b) => `<option ${b === bt ? "selected" : ""}>${esc(b)}</option>`).join("")}</select>
         <button class="btn btn-ghost btn-sm" onclick="loadAdmin()">↻ Refresh</button></div>
@@ -1404,6 +1407,7 @@ function render(){
   else if(state.view === "login" || (!state.isAdmin && !state.traineeId)) { state.view = "login"; app.innerHTML = window.portalGate.renderCard(); return; }
   else if(state.view === "pendingApproval") main = viewPending();
   else if(state.view === "admin" && state.isAdmin) main = viewAdmin();
+  else if(state.view === "scorecards" && state.isAdmin) main = CSScore.adminView();
   else if(state.view === "day" && dayByNum(state.dayNum)) main = viewDay();
   else if(state.view === "player" && dayByNum(state.dayNum)) main = viewPlayer();
   else if(state.view === "desk") main = LNDesk.view();

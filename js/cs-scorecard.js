@@ -16,13 +16,13 @@
    Nothing new is saved: it reads what the course already keeps. The trainee record (trainee:<id>: dayProgress, with
    each day's done flag and the Lien Desk's deskScore) and the progress record (progress:<id>: practice[<module>]
    {best, last, runs}, answerGrades[<module>] {score, covered, total, per}, answers, and desk: the Lien Desk's grade by part).
-   Trainees open it from 🏅 Scorecard in the top bar; trainers see every trainee in Admin → 🏅 Scorecards, and
-   a trainee's card with View.
+   The pages are the standard LSH Scorecard (js/lsh-scorecard.js, plugged in by js/cs-scorecard-setup.js): trainees open
+   🏅 Scorecard in the top bar (their own card); trainers open 🏅 Scorecards (every approved trainee, by batch, read again
+   by itself while the page is open), and Admin → ▸ Open shows one trainee's card in the same format.
    ============================================================ */
 (function(){
 "use strict";
 const PASS = 80;
-const E = (t) => window.esc(t);
 const COURSE = () => window.LN_COURSE;
 
 // The graded pieces of a day, in the order the trainee meets them.
@@ -68,9 +68,6 @@ function compute(rec, prog){
   };
 }
 
-const CLS = { "Passed": "sc-ok", "Ready for certification": "sc-ok", "Needs work": "sc-bad", "In progress": "sc-mid", "Not started": "sc-none" };
-const pill = (t) => `<span class="sc-pill ${CLS[t] || "sc-none"}">${E(t)}</span>`;
-const num = (v) => typeof v === "number" ? `<b class="sc-num ${v >= PASS ? "sc-ok-t" : "sc-bad-t"}">${v}</b>` : `<span class="sc-dash">—</span>`;
 const isNum = (v) => typeof v === "number" && isFinite(v);
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const passLine = (v) => v >= PASS ? `${PASS} passes: this passes.` : `${PASS} passes: this is below the pass mark.`;
@@ -155,62 +152,27 @@ function rowsOf(d, rec, prog){
   });
   return out;
 }
-const cellList = (xs, none) => (xs = (xs || []).filter(Boolean)).length ? `<ul>${xs.map((x) => `<li>${E(x)}</li>`).join("")}</ul>` : `<i>${none}</i>`;
-function rowHtml(x){
-  const has = isNum(x.score);
-  return `<tr class="sc-act"><th scope="row"><b>${E(x.name)}</b><small>${E(x.sub)}</small></th>
-    <td class="sc-sc"><span class="sc-spill ${has ? (x.score >= PASS ? "sc-ok" : "sc-bad") : "sc-none"}">${has ? x.score : "—"}</span></td>
-    <td class="sc-w">${cellList(x.why, "—")}</td>
-    <td class="sc-g">${cellList(x.great, has ? "Nothing noted." : "—")}</td>
-    <td class="sc-b">${cellList(x.wrong, has ? (x.score >= 100 ? "Nothing — full marks." : "Nothing noted.") : "—")}</td>
-    <td class="sc-n">${cellList(x.better, has ? "Keep the same approach." : "—")}</td></tr>`;
-}
-
-// The card: the totals, then each day (its score, result and remark) with a row per graded piece explaining its score.
+/* ---------- 🏅 the pages: the standard LSH Scorecard (js/lsh-scorecard.js, set up for this course in js/cs-scorecard-setup.js) ---------- */
+// One trainee's card in the standard format (Admin → ▸ Open → 🏅 Scorecard).
 function cardHtml(rec, prog){
-  const s = compute(rec, prog), n = COURSE().days.length;
-  return `<div class="sc-tiles">
-      <div class="sc-tile"><span>Days completed</span><b>${s.daysDone}<small>/${n}</small></b></div>
-      <div class="sc-tile"><span>Average score</span><b>${s.average == null ? "—" : s.average}</b></div>
-      <div class="sc-tile"><span>Graded pieces passed</span><b>${s.piecesPassed}<small>/${s.piecesTotal}</small></b></div>
-      <div class="sc-tile"><span>Result</span>${pill(s.result)}</div>
-    </div>
-    <div class="sc-sw"><table class="sc-st-t"><thead><tr><th>Activity</th><th>Score</th><th>🧾 Why this score</th><th>⭐ What you did great</th><th>❌ What was wrong</th><th>💡 What could have been done better</th></tr></thead>
-      ${s.days.map((x, i) => { const d = COURSE().days[i], rows = rowsOf(d, rec, prog); return `<tbody>
-      <tr class="sc-day"><th colspan="6" scope="rowgroup"><span class="sc-day-h"><b>Day ${x.day}</b> <span class="sc-day-t">${E(x.title)}</span></span>
-        <span class="sc-day-s">Day score ${num(x.score)}</span>${pill(x.result)}<span class="sc-remark">${E(x.remark)}</span></th></tr>
-      ${rows.length ? rows.map(rowHtml).join("") : `<tr class="sc-act"><td colspan="6"><i>No graded pieces this day.</i></td></tr>`}</tbody>`; }).join("")}
-    </table></div>
-    <p class="sc-note">Pass mark: ${PASS} on every graded piece. A day's score is the average of its graded pieces; a day is Passed when its steps are done and every piece is at ${PASS} or above. Practice shows your best run; a lower run never lowers it.</p>`;
+  const id = (rec || {}).id || "", extra = { ["trainee:" + id]: rec, ["progress:" + id]: prog || {} };
+  const c = window.CSScoreSetup.compute(rec || {}, extra);
+  return LSHScorecard.cardHtml({ id, name: (rec || {}).name || id, batch: LSHScorecard.batchShow((rec || {}).batch), rec, extra, c });
 }
 
-// 🏅 Scorecard, the trainee's own page.
+// 🏅 Scorecard, the trainee's own page. It is read again whenever their scores have changed since it was last drawn.
+let mineSig = "";
 function view(){
-  const S = window.state;
-  return `<section class="page-hero"><p class="eyebrow">Scorecard</p><h1>🏅 Your Scorecard</h1>
-      <p class="lead">Every graded piece of the course in one place: each day's practice session, case work and process questions, against a pass mark of ${PASS}.</p></section>
-    <section class="card sec sc-card">${cardHtml(S.trainee, S.progress)}</section>`;
+  const S = window.state, sig = JSON.stringify(compute(S.trainee, S.progress));
+  if(sig !== mineSig){ mineSig = sig; setTimeout(() => LSHScorecard.reloadMine(), 0); }
+  return LSHScorecard.mineHtml();
 }
 
-// Admin → 🏅 Scorecards: the batch, a row per trainee.
-function adminSection(){
-  const S = window.state, rows = S.admin.rows || [], P = S.admin.progress || {};
-  const body = !rows.length ? `<tr><td colspan="${COURSE().days.length + 5}">No trainees yet.</td></tr>` : rows.map((r) => {
-    const s = compute(r, P[r.id]);
-    return `<tr><td>${E(r.name || r.id)}</td><td class="mono">${E(r.batch || "")}</td>${s.days.map((x) => `<td title="${E(x.result)}">${num(x.score)}</td>`).join("")}<td>${s.daysDone}/${s.days.length}</td><td>${num(s.average)}</td><td>${pill(s.result)}</td><td><button class="btn btn-ghost btn-sm" onclick="CSScore.show('${E(r.id)}')">View</button></td></tr>`;
-  }).join("");
-  return `<section class="card sec" id="sc-admin"><h2>🏅 Scorecards</h2>
-      <p class="sc-note">Each day's score is the average of its graded pieces (practice, case work, process questions); pass mark ${PASS}.</p>
-      <div class="table-wrap"><table class="admin-table"><thead><tr><th>Name</th><th>Batch</th>${COURSE().days.map((d) => `<th>Day ${d.day}</th>`).join("")}<th>Days done</th><th>Average</th><th>Result</th><th></th></tr></thead><tbody>${body}</tbody></table></div>
-    </section>`;
-}
-function show(id){
-  const S = window.state, r = (S.admin.rows || []).find((x) => x.id === id); if(!r) return;
-  window.overlay(`<div class="mh-day">${E(r.batch || "")} · Scorecard</div><div class="mh-title">${E(r.name || r.id)}</div>`, `<div class="sc-card">${cardHtml(r, (S.admin.progress || {})[id])}</div>`);
-}
+// 🏅 Scorecards, the trainers' page: every approved trainee, by batch, kept up to date by itself.
+function adminSection(){ return LSHScorecard.adminHtml(); }
+function adminView(){ return adminSection(); }
+function show(id){ openAdmin(); setTimeout(() => LSHScorecard.pick(id), 50); }
+function openAdmin(){ window.goto("scorecards"); }
 
-// Trainers open the batch's Scorecards from 🏅 Scorecards in the top bar.
-function openAdmin(){ window.goto("admin"); setTimeout(() => { const el = document.getElementById("sc-admin"); if(el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 350); }
-
-window.CSScore = { PASS, compute, rowsOf, view, cardHtml, adminSection, show, openAdmin };
+window.CSScore = { PASS, compute, rowsOf, view, cardHtml, adminSection, adminView, show, openAdmin };
 })();
