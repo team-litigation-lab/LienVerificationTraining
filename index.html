@@ -599,12 +599,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 <link rel="stylesheet" href="/css/cs-player.css?v=2026.11.27i">
 <script src="/js/portal-gate.js?v=2026.10.23-dashboard"></script>
 <script src="/js/cs-decks.js?v=2026.11.27p"></script>
-<script src="/js/cs-practice.js?v=2026.11.27a"></script>
-<script src="/js/lv-practice.js?v=2026.11.27a"></script>
+<script src="/js/cs-practice.js?v=2026.12.03kc"></script>
+<script src="/js/lv-practice.js?v=2026.12.03kc"></script>
 <script src="/js/cs-presenter.js?v=2026.11.27h-gold"></script>
 <script src="/js/cs-videos.js?v=2026.11.27k"></script>
 <script src="/js/cs-scorecard.js?v=2026.11.28-std"></script>
-<script src="/js/cs-course.js?v=2026.11.27p"></script>
+<script src="/js/cs-course.js?v=2026.12.03kc"></script>
 <script src="/js/lsh-scorecard.js?v=2026.12.03-eapa"></script>
 <script src="/js/lsh-admin-shell.js?v=2026.12.03a"></script>   <!-- 🛡 Admin in the EA / PA sections -->
 <script src="/js/cs-scorecard-setup.js?v=2026.12.03-cmfeat"></script>
@@ -643,6 +643,30 @@ body:has(.stage .slide-frame) main.main-player{padding-top:8px !important;paddin
 body:has(.stage .slide-frame) .player-bar{padding:6px 12px !important;}
 body:has(.stage .slide-frame) .player-bar .btn{padding-top:7px;padding-bottom:7px;}
 .slide-frame img{image-rendering:auto;}
+
+/* ✍️ Knowledge Checks and 🎯 simulations: the standard big, bold, centered type (readable on a laptop) */
+.px-box{max-width:1100px;width:100%;margin:0 auto;align-items:stretch;}
+.px-head{font-size:15px !important;font-weight:800;justify-content:center !important;gap:24px !important;}
+.px-card{padding:18px 26px !important;}
+.px-card h3{font-size:clamp(22px, calc(1.4vw + 8px), 32px) !important;font-weight:900;text-align:center;}
+.px-intro,.px-done{text-align:center;}
+.px-intro p,.px-done p{font-size:clamp(16px, calc(.6vw + 10px), 20px);font-weight:700;}
+.px-meta{font-size:15px !important;font-weight:800 !important;}
+.px-brief{text-align:left;}
+.px-brief > b{display:block;text-align:center;font-size:clamp(18px, calc(.7vw + 10px), 22px);font-weight:900;color:var(--navy);}
+.px-brief ul{font-size:clamp(15px, calc(.5vw + 10px), 18px) !important;font-weight:700;line-height:1.45;}
+.px-tag{display:block;width:fit-content;margin:0 auto 8px;padding:3px 12px;border-radius:999px;background:#1E2340;color:#F2A65E;font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;}
+.px-line{text-align:center;align-items:center;}
+.px-say{font-size:clamp(16px, calc(.6vw + 10px), 20px) !important;font-weight:700;}
+.px-q{font-size:clamp(19px, calc(1vw + 9px), 26px) !important;font-weight:900 !important;text-align:center;line-height:1.35;color:#1E2340;margin:4px 0 14px !important;}
+.px-opts{max-width:900px;width:100%;margin:0 auto;gap:9px !important;}
+.px-opt{font-size:clamp(16px, calc(.6vw + 10px), 20px) !important;font-weight:700;text-align:center !important;padding:12px 18px !important;line-height:1.35;}
+.px-fb{font-size:clamp(15px, calc(.5vw + 10px), 19px) !important;font-weight:700;text-align:center;max-width:900px;margin-left:auto;margin-right:auto;}
+.px-fields,.px-num{max-width:900px;width:100%;margin:0 auto;font-size:17px;font-weight:700;}
+.px-fields .field input,.px-num input{font-size:18px;font-weight:700;padding:10px 12px;}
+.px-order{font-size:clamp(16px, calc(.5vw + 10px), 19px) !important;font-weight:700;max-width:900px;margin-left:auto !important;margin-right:auto !important;}
+.px-next{justify-content:center !important;}
+.px-intro .btn,.px-done .btn,.px-next .btn{font-size:17px;font-weight:800;padding:10px 22px;}
 </style>
 <script>document.documentElement.classList.add("lsh-booting");setTimeout(function(){document.documentElement.classList.remove("lsh-booting");},4000);</script>
 </head>
@@ -805,7 +829,7 @@ function linkOf(m){ const o = (state.courseLinks || {})[m.id]; return (o && o.li
 const KIND = {
   deck: { icon: "🎞", label: "Slide Deck", chip: "📚 The Slides" },
   slides: { icon: "🎞", label: "Slide Deck", chip: "📚 The Slides" },
-  practice: { icon: "🎯", label: "Practice Session", chip: "🎯 Practice" },
+  practice: { icon: "🎯", label: "Simulation", chip: "🎯 Simulation" },
   video: { icon: "▶", label: "Recorded Session", chip: "🎬 The Video" },
   files: { icon: "📄", label: "Handouts", chip: "📄 The Handouts" },
   questions: { icon: "✍️", label: "Process Questions", chip: "✍️ Your Answers" },
@@ -1106,7 +1130,7 @@ function viewPlayer(){
   } else if(s.type === "module"){
     const m = s.module;
     if(s.slide != null){ state.slideAt = state.slideAt || {}; state.slideAt[m.id] = s.slide; }
-    head = m.title; banner = "";   /* (the step counter and the chip already say where you are) */ chip = m.kind === "video" && m.label ? `▶ ${m.label}` : KIND[m.kind].chip;
+    head = m.title; banner = "";   /* (the step counter and the chip already say where you are) */ chip = m.kind === "video" && m.label ? `▶ ${m.label}` : m.kind === "practice" && /knowledge check/i.test(m.title) ? "✍️ Knowledge Check" : KIND[m.kind].chip;
     body = moduleBody(m);
   } else {
     const all = stepMods(d).every((m) => moduleDone(Object.assign({ day: d.day }, m)));
