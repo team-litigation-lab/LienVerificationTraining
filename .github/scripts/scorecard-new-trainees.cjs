@@ -99,8 +99,7 @@ const T = (id, name, batch, extra) => Object.assign({ id, name, firstName: name.
 
   // the trainer's other tools still open: Admin's trainee list and one trainee's panel, with the standard card
   await a.click('.nav button:has-text("Admin")');
-  await a.waitForSelector('.ad-table td:has-text("Ana Old")');
-  await a.locator('.ad-table tbody tr', { hasText: 'Ana Old' }).locator('button:has-text("Open")').click();
+  await a.waitForFunction((n) => [...document.querySelectorAll('#ad-file-pick option')].some((o) => o.textContent.includes(n)), 'Ana Old'); await a.selectOption('#ad-file-pick', { label: (await a.$$eval('#ad-file-pick option', (os, n) => os.map((o) => o.textContent).find((t) => t.includes(n)), 'Ana Old')) }); await a.click('.ad-files button:has-text("Open")');
   await a.waitForSelector('#overlay .lsc-card').catch(() => fail("▸ Open's 🏅 Scorecard tab should show the trainee's card"));
   await a.click('#overlay .ad-tabs button:has-text("Answers")');
   await a.click('#overlay .ad-tabs button:has-text("Access")');

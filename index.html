@@ -556,6 +556,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 .ag-obj{margin:0 0 18px;font-size:21px;line-height:1.45;font-weight:600;}
 .ag-keys{margin:0;padding-left:22px;display:grid;grid-template-columns:1fr 1fr;column-gap:28px;row-gap:8px;font-size:18px;font-weight:700;line-height:1.3;}
 @media (max-width:900px){ .ag{grid-template-columns:1fr;height:auto;} .ag-keys{grid-template-columns:1fr;} }
+.adm-sc{margin:0 0 18px;} .ad-files h2{margin:0 0 4px;font-size:20px;color:var(--navy);} .ad-files .ad-bar select{min-width:280px;}
 </style>
 <script>
 // Phones: a table wider than the screen scrolls sideways inside its own box instead of pushing the
@@ -1331,40 +1332,16 @@ async function saveCourseLinks(){
 function viewAdmin(){
   if(state.admin.rows == null && !state.admin.loading) setTimeout(loadAdmin, 0);
   const all = state.admin.rows || [], P = state.admin.progress || {};
-  const rows = all.map((r) => ({ r, s: CSScore.compute(r, P[r.id]) }));
-  const f = state.admin.filter || "", q = (state.admin.q || "").toLowerCase(), bt = state.admin.batch || "";
-  const bs = (b) => LSHScorecard.batchShow(b);   // one batch however its ID was typed (b 11-28-26, B281126 → B112826)
-  const batches = [...new Set(all.map((r) => bs(r.batch)).filter(Boolean))].sort();
-  const count = (res) => rows.filter((x) => x.s.result === res).length;
-  const shown = rows.filter((x) => (!f || x.s.result === f) && (!bt || bs(x.r.batch) === bt) && (!q || (x.r.name || x.r.id).toLowerCase().includes(q)));
-  const tile = (res, label) => `<button type="button" class="ad-tile${f === res ? " on" : ""}" onclick="adminFilter('${res}')"><b>${res ? count(res) : rows.length}</b><span>${label}</span></button>`;
-  const cell = (r, x) => { const d = COURSE.days.find((y) => y.day === x.day), st = dayStatus(d, r);
-    return `<td class="ad-day">${typeof x.score === "number" ? `<b class="sc-num ${x.score >= CSScore.PASS ? "sc-ok-t" : "sc-bad-t"}">${x.score}</b>` : `<span class="sc-dash">—</span>`}
-      <small>${st === "done" ? "✓ done" : st === "open" ? `${dayCount(d, r)}/${d.modules.length} steps` : "not started"}</small></td>`; };
-  const next = (s) => { const bad = s.days.find((x) => x.result === "Needs work"); if(bad) return `Day ${bad.day}: ${bad.remark}`;
-    const prog = s.days.find((x) => x.result === "In progress"); if(prog) return `Day ${prog.day}: ${prog.remark}`;
-    const ns = s.days.find((x) => x.result === "Not started"); return s.result === "Ready for certification" ? "Nothing: every day passed." : ns ? `Day ${ns.day}: not started yet.` : "—"; };
-  const body = state.admin.loading && !all.length ? `<tr><td colspan="${COURSE.days.length + 5}">Loading…</td></tr>`
-    : !all.length ? `<tr><td colspan="${COURSE.days.length + 5}">No trainees have opened this course yet. They appear here the first time they open it from the LSH Training Portal.</td></tr>`
-    : !shown.length ? `<tr><td colspan="${COURSE.days.length + 5}">No trainee matches this filter.</td></tr>`
-    : shown.map(({ r, s }) => `<tr class="${r.archived || r.rejected ? "ad-off" : ""}">
-        <td class="ad-name"><b>${esc(r.name || r.id)}</b><small>${esc(bs(r.batch))}${r.lastActive ? ` · active ${esc(new Date(r.lastActive).toLocaleDateString())}` : ""}${r.archived || r.rejected ? " · access removed" : ""}</small></td>
-        ${s.days.map((x) => cell(r, x)).join("")}
-        <td>${typeof s.average === "number" ? `<b class="sc-num ${s.average >= CSScore.PASS ? "sc-ok-t" : "sc-bad-t"}">${s.average}</b>` : `<span class="sc-dash">—</span>`}</td>
-        <td><span class="sc-pill ${{ "Ready for certification": "sc-ok", "Needs work": "sc-bad", "In progress": "sc-mid" }[s.result] || "sc-none"}">${esc(s.result)}</span></td>
-        <td class="ad-next">${esc(next(s))}</td>
-        <td><button class="btn btn-primary btn-sm" onclick="openTrainee('${esc(r.id)}')">▸ Open</button></td></tr>`).join("");
   const links = COURSE.days.map((d) => { const ms = d.modules.map((m, j) => !LINKED(m) ? "" : `<label class="field"><span>Module ${j + 1} · ${esc(modLabel(m))}: ${esc(m.title)} (blank = ${esc(m.link)})</span><input id="cl-${m.id}" value="${esc(((state.courseLinks || {})[m.id] || {}).link || "")}" placeholder="${m.kind === "video" ? "https://drive.google.com/file/d/…/view" : "https://www.canva.com/design/…/view"}"></label>`).join("");
     return ms ? `<h3 style="margin:14px 0 8px;font-size:16px;color:var(--navy)">Day ${d.day}: ${esc(d.title)}</h3>${ms}` : ""; }).join("");
-  return `<section class="page-hero"><p class="eyebrow">Admin</p><h1>👥 Trainees</h1><p class="lead">Every trainee who has opened this course, access removed or not: each day's score, the result and what to check next. ▸ Open shows one trainee's Scorecard, Lien Desk case, answers and access in one place. <button class="btn btn-primary btn-sm" onclick="CSScore.openAdmin()">🏅 Scorecards →</button></p></section>
-    <section class="card sec" id="sc-admin">
-      <div class="ad-tiles">${tile("", "Trainees")}${tile("Ready for certification", "Ready for certification")}${tile("Needs work", "Needs work")}${tile("In progress", "In progress")}${tile("Not started", "Not started")}</div>
-      <div class="ad-bar"><h2>👥 Trainees</h2>
-        <input class="ad-q" type="search" placeholder="Search a name…" value="${esc(state.admin.q || "")}" oninput="adminSearch(this.value)">
-        <select onchange="adminBatch(this.value)"><option value="">All batches</option>${batches.map((b) => `<option ${b === bt ? "selected" : ""}>${esc(b)}</option>`).join("")}</select>
+  // 🏅 Admin opens on the Scorecards, in the Case Management Training's format (the standard LSH Scorecard: the navy hero,
+  // 🏅 Scores and each trainee's card), then 🗂 Trainee files: one trainee's answers, Lien Desk case and access
+  return `<div class="adm-sc">${CSScore.adminView()}</div>
+    <section class="card sec ad-files" id="sc-admin"><h2>🗂 Trainee files</h2>
+      <p class="sc-note">One trainee's answers${HAS_DESK() ? ", Lien Desk case" : ""} and access, in one place.</p>
+      <div class="ad-bar"><select id="ad-file-pick" aria-label="Trainee">${state.admin.loading && !all.length ? "<option>Loading…</option>" : !all.length ? "<option>No trainees yet</option>" : all.slice().sort((x, y) => (x.name || x.id).localeCompare(y.name || y.id)).map((r) => `<option value="${esc(r.id)}">${esc(r.name || r.id)}${r.batch ? " · " + esc(r.batch) : ""}${r.archived || r.rejected ? " · access removed" : ""}</option>`).join("")}</select>
+        <button class="btn btn-primary btn-sm" ${all.length ? "" : "disabled"} onclick="openTrainee(document.getElementById('ad-file-pick').value)">▸ Open</button>
         <button class="btn btn-ghost btn-sm" onclick="loadAdmin()">↻ Refresh</button></div>
-      <p class="sc-note">A day's score is the average of its graded pieces (practice, Lien Desk case work, process questions); pass mark ${CSScore.PASS}. Green is at or above it, red below.</p>
-      <div class="table-wrap"><table class="admin-table ad-table"><thead><tr><th>Trainee</th>${COURSE.days.map((d) => `<th>Day ${d.day}</th>`).join("")}<th>Average</th><th>Result</th><th>Check next</th><th></th></tr></thead><tbody>${body}</tbody></table></div>
     </section>
     ${CSVideos.adminSection()}
     <details class="card sec ad-links"><summary><b>⚙ Course links</b> · replace a module's deck or video without a deploy</summary>
