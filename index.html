@@ -599,7 +599,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 <link rel="stylesheet" href="/css/cs-player.css?v=2026.11.27i">
 <script src="/js/portal-gate.js?v=2026.10.23-dashboard"></script>
 <script src="/js/cs-decks.js?v=2026.11.27p"></script>
-<script src="/js/cs-practice.js?v=2026.12.03kc"></script>
+<script src="/js/cs-practice.js?v=2026.12.03lab"></script>
 <script src="/js/lv-practice.js?v=2026.12.03kc"></script>
 <script src="/js/cs-presenter.js?v=2026.11.27h-gold"></script>
 <script src="/js/cs-videos.js?v=2026.11.27k"></script>
@@ -644,29 +644,37 @@ body:has(.stage .slide-frame) .player-bar{padding:6px 12px !important;}
 body:has(.stage .slide-frame) .player-bar .btn{padding-top:7px;padding-bottom:7px;}
 .slide-frame img{image-rendering:auto;}
 
-/* ✍️ Knowledge Checks and 🎯 simulations: the standard big, bold, centered type (readable on a laptop) */
-.px-box{max-width:1100px;width:100%;margin:0 auto;align-items:stretch;}
-.px-head{font-size:15px !important;font-weight:800;justify-content:center !important;gap:24px !important;}
-.px-card{padding:18px 26px !important;}
-.px-card h3{font-size:clamp(22px, calc(1.4vw + 8px), 32px) !important;font-weight:900;text-align:center;}
-.px-intro,.px-done{text-align:center;}
-.px-intro p,.px-done p{font-size:clamp(16px, calc(.6vw + 10px), 20px);font-weight:700;}
-.px-meta{font-size:15px !important;font-weight:800 !important;}
-.px-brief{text-align:left;}
-.px-brief > b{display:block;text-align:center;font-size:clamp(18px, calc(.7vw + 10px), 22px);font-weight:900;color:var(--navy);}
-.px-brief ul{font-size:clamp(15px, calc(.5vw + 10px), 18px) !important;font-weight:700;line-height:1.45;}
-.px-tag{display:block;width:fit-content;margin:0 auto 8px;padding:3px 12px;border-radius:999px;background:#1E2340;color:#F2A65E;font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;}
-.px-line{text-align:center;align-items:center;}
-.px-say{font-size:clamp(16px, calc(.6vw + 10px), 20px) !important;font-weight:700;}
-.px-q{font-size:clamp(19px, calc(1vw + 9px), 26px) !important;font-weight:900 !important;text-align:center;line-height:1.35;color:#1E2340;margin:4px 0 14px !important;}
-.px-opts{max-width:900px;width:100%;margin:0 auto;gap:9px !important;}
-.px-opt{font-size:clamp(16px, calc(.6vw + 10px), 20px) !important;font-weight:700;text-align:center !important;padding:12px 18px !important;line-height:1.35;}
-.px-fb{font-size:clamp(15px, calc(.5vw + 10px), 19px) !important;font-weight:700;text-align:center;max-width:900px;margin-left:auto;margin-right:auto;}
-.px-fields,.px-num{max-width:900px;width:100%;margin:0 auto;font-size:17px;font-weight:700;}
-.px-fields .field input,.px-num input{font-size:18px;font-weight:700;padding:10px 12px;}
-.px-order{font-size:clamp(16px, calc(.5vw + 10px), 19px) !important;font-weight:700;max-width:900px;margin-left:auto !important;margin-right:auto !important;}
-.px-next{justify-content:center !important;}
-.px-intro .btn,.px-done .btn,.px-next .btn{font-size:17px;font-weight:800;padding:10px 22px;}
+
+
+/* 🧪 the Practice Lab page and the Day card's foot row */
+.dc-foot-row{display:flex;gap:0;} .dc-foot-row > .dc-foot{flex:1 1 0;min-width:0;white-space:nowrap;font-size:clamp(12px, .95vw, 15px) !important;padding-left:4px !important;padding-right:4px !important;} .dc-foot-row > .dc-foot + .dc-foot{border-left:1px solid rgba(30,35,64,.12);}
+.lab-hub{max-width:1400px;margin:0 auto;padding:6px 4px 20px;}
+.lab-hub h1{color:var(--navy);font-size:clamp(26px, 2vw, 34px);font-weight:900;margin:4px 0 8px;}
+.lab-lead{font-size:16px;font-weight:600;color:#37394A;max-width:90ch;margin:0 0 18px;}
+.lab-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(300px, 1fr));gap:16px;}
+.lab-card{overflow:hidden;display:flex;flex-direction:column;cursor:pointer;padding:0 !important;border-radius:16px;border:1px solid #E1E4EE;background:#fff;box-shadow:0 10px 26px -18px rgba(20,24,48,.5);transition:transform .15s;}
+.lab-card:hover{transform:translateY(-2px);}
+.lab-card-h{background:linear-gradient(135deg, #1E2340 0%, #353C68 100%);color:#fff;padding:12px 16px;min-height:82px;border-bottom:4px solid #B22234;}
+.lab-card:nth-child(3n+2) .lab-card-h{background:linear-gradient(135deg, #DB8437 0%, #B8641F 100%);}
+.lab-card-h .mh-day{color:#F5D7B8 !important;font-family:inherit !important;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.85;}
+.lab-card-h .mh-title{color:#fff !important;font-size:19px;font-weight:900;line-height:1.25;margin-top:4px;}
+.lab-card-b{padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1;}
+.lab-card-b .module-icon{font-size:34px;text-align:center;}
+.lab-desc{font-size:14.5px;font-weight:600;color:#37394A;margin:0;flex:1;}
+.lab-meta{font-size:12.5px;font-weight:800;color:#6A6F82;margin:0;letter-spacing:.02em;}
+.lab-status{font-size:13.5px;font-weight:800;padding:6px 10px;border-radius:8px;background:#F1F3F8;color:#4A5160;}
+.lab-status.st-done{background:#E3F3EA;color:#0E5A3A;} .lab-status.st-inprogress{background:#FFF3E3;color:#8A5410;}
+.lab-open{align-self:stretch;}
+.lab-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 8px;}
+.lab-top .back-link{background:none;border:0;color:var(--navy);font-weight:800;font-size:15px;cursor:pointer;padding:4px 0;}
+.lab-day{font-family:var(--font-mono, ui-monospace, monospace);font-weight:800;color:#B22234;font-size:14px;}
+main.main-lab{max-width:1600px;margin:0 auto;padding:12px 20px 10px;}
+@media (min-width:1000px) and (min-height:480px){
+  #app:has(main.main-lab){height:100vh;min-height:0;display:flex;flex-direction:column;}
+  main.main-lab{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;}
+  main.main-lab > .lab-stage{flex:1;min-height:0;display:flex;flex-direction:column;}
+  main.main-lab > .lab-stage > .stage-body{flex:1;min-height:0;display:flex;flex-direction:column;}
+}
 </style>
 <script>document.documentElement.classList.add("lsh-booting");setTimeout(function(){document.documentElement.classList.remove("lsh-booting");},4000);</script>
 </head>
@@ -769,6 +777,7 @@ function goto(view, arg){
   closeOverlay();
   state.view = view;
   if(view === "day") state.dayNum = Number(arg) || state.dayNum;
+  if(view === "lab"){ state.labId = arg || state.labId; if(!moduleById(state.labId)) state.view = "practice"; }
   if((view === "day" || view === "player") && !dayByNum(state.dayNum)) state.view = "dashboard";
   if(state.traineeId) store(TOKEN_KEYS.last, JSON.stringify({view: state.view, dayNum: state.dayNum, step: state.step}));
   render();
@@ -847,7 +856,10 @@ const slidesOf = (t) => t.slides ? ` <span>slides ${esc(t.slides)}</span>` : "";
 // A day's steps, as the CM course plays a day: the Training Agenda, each module, then Day complete.
 // 🎬 a day's videos are linked on its Day card, not played as a step
 const IS_VIDEO = (m) => m.kind === "video" || m.kind === "videos";
-function stepMods(d){ return d.modules.filter((m) => !IS_VIDEO(m)); }
+// 🧪 a simulation is in the Practice Lab (its own page), not a step; the Knowledge Check stays in the day
+const IS_LAB = (m) => m.kind === "practice" && !/knowledge check/i.test(m.title || "");
+function stepMods(d){ return d.modules.filter((m) => !IS_VIDEO(m) && !IS_LAB(m)); }
+function labMods(d){ return d.modules.filter(IS_LAB); }
 function videoMods(d){ return d.modules.filter(IS_VIDEO); }
 function stepsOf(d){
   return [{ type: "agenda", title: "Training Agenda" }]
@@ -886,6 +898,7 @@ function topbar(){
   const nav = [];
   if(state.isAdmin || state.traineeId){
     nav.push(`<button class="${state.view === "dashboard" ? "active" : ""}" onclick="goto('dashboard')">Dashboard</button>`);
+    nav.push(`<button class="${state.view === "practice" || state.view === "lab" ? "active" : ""}" onclick="goto('practice')">🧪 Practice Lab</button>`);
     if(HAS_DESK()) nav.push(`<button class="${state.view === "desk" ? "active" : ""}" onclick="goto('desk')">🗂 Lien Desk</button>`);
     nav.push(state.isAdmin ? `<button class="${state.view === "scorecards" ? "active" : ""}" onclick="CSScore.openAdmin()">🏅 Scorecards</button>` : `<button class="${state.view === "scorecard" ? "active" : ""}" onclick="goto('scorecard')">🏅 Scorecard</button>`);
     if(state.isAdmin) nav.push(`<button class="${state.view === "admin" ? "active" : ""}" onclick="goto('admin')">🛡 Admin</button>`);
@@ -959,6 +972,7 @@ function openModule(day, id){
   const d = dayByNum(day); if(!d) return;
   const m = d.modules.find((x) => x.id === id); if(!m) return;
   if(IS_VIDEO(m)) return openVideos(day, id);
+  if(IS_LAB(m)) return goto("lab", id);
   const i = stepsOf(d).findIndex((s) => s.type === "module" && s.module.id === id); if(i < 0) return;
   state.dayNum = day; state.step = i; goto("player");
 }
@@ -1028,9 +1042,38 @@ function viewDashboard(){
         <button class="module-topics-btn" onclick="showTopics(${d.day})">☰ Topics <span>· ${d.topics.length}</span></button>
         <button class="dc-sc-btn" onclick="${state.isAdmin ? "CSScore.openAdmin()" : "goto('scorecard')"}">🏅 Scorecard</button>
       </div>
-      ${videoMods(d).length ? `<button class="dc-foot" onclick="openVideos(${d.day})">🎬 Videos <span>· ${videoMods(d).length}</span></button>` : f ? `<button class="dc-foot" onclick="openModule(${d.day},'${f.id}')">${f.kind === "files" ? "📄 Handouts" : "🧪 Practice"}</button>` : ""}
+      ${videoMods(d).length || labMods(d).length ? `<div class="dc-foot-row">${videoMods(d).length ? `<button class="dc-foot" onclick="openVideos(${d.day})">🎬 Videos <span>· ${videoMods(d).length}</span></button>` : ""}${labMods(d).length ? `<button class="dc-foot dc-lab" onclick="${labMods(d).length === 1 ? `goto('lab','${labMods(d)[0].id}')` : `goto('practice')`}">🧪 Practice Lab <span>· ${labMods(d).length}</span></button>` : ""}</div>` : ""}
     </article>`;
   }).join("")}</div>` + statsBand(sc);
+}
+/* ---------- 🧪 the Practice Lab (as in EA / PA and CM): every day's simulations, on their own page ---------- */
+function labStatus(m){
+  const p = ((state.progress || {}).practice || {})[m.id];
+  if(state.isAdmin) return { cls: "st-notstarted", icon: "🎯", text: "Trainees work this file at their desk" };
+  if(!p) return { cls: "st-notstarted", icon: "◻", text: "Not started" };
+  return p.best >= 80 ? { cls: "st-done", icon: "✅", text: `Completed · best ${p.best}/100 (${p.runs} run${p.runs === 1 ? "" : "s"})` }
+    : { cls: "st-inprogress", icon: "◐", text: `Best ${p.best}/100 · aim for 80 (${p.runs} run${p.runs === 1 ? "" : "s"})` };
+}
+const labTitle = (m) => String(m.title || "").replace(/^(Simulation|Practice Lab|Practice Session|Practical Simulation)\s*:\s*/i, "") || m.title;
+function viewPracticeLab(){
+  const cards = COURSE.days.flatMap((d) => labMods(d).map((m) => ({ d, m })));
+  return `<section class="lab-hub"><p class="eyebrow">Practice Lab</p><h1>Work the File: Real-World Simulations</h1>
+    <p class="lab-lead">You're the ${esc(COURSE.role || "Specialist")} on John Doe's file. Each simulation hands you the documents as they arrive, then the calls, emails, figures and entries the job asks for. Every day's Practice Lab is open: start any of them at any time, and try again as often as you like.</p>
+    <div class="lab-grid">${cards.map(({ d, m }) => { const s = labStatus(m), sim = (window.CS_PRACTICE || {})[m.sim] || {}, n = (sim.scenarios || []).reduce((a, x) => a + x.steps.length, 0);
+      return `<div class="card lab-card" onclick="goto('lab','${m.id}')">
+        <div class="lab-card-h"><div class="mh-day">Day ${d.day} · Practice Lab</div><div class="mh-title">${esc(labTitle(m))}</div></div>
+        <div class="lab-card-b"><div class="module-icon" aria-hidden="true">${d.icon || "🎯"}</div>
+          <p class="lab-desc">${esc(m.note || sim.intro || "")}</p>
+          <p class="lab-meta">${(sim.scenarios || []).length} scenarios · ${n} steps · John Doe's file</p>
+          <div class="lab-status ${s.cls}"><span>${s.icon}</span> ${esc(s.text)}</div>
+          <button class="btn btn-primary lab-open" onclick="event.stopPropagation(); goto('lab','${m.id}')">${s.cls === "st-notstarted" ? "Open the simulation" : "Open again"} →</button></div></div>`; }).join("") || `<div class="card empty">No simulations yet.</div>`}</div></section>`;
+}
+function viewLab(){
+  const m = moduleById(state.labId), d = dayByNum(m.day) || COURSE.days.find((x) => x.modules.some((y) => y.id === m.id)) || {};
+  return `<div class="lab-top"><button class="back-link" onclick="goto('practice')">← Back to the Practice Lab</button>
+      <span class="lab-day">[ Day ${d.day} Practice Lab ]</span>
+      <button class="btn btn-ghost btn-sm" onclick="goto('day',${d.day})">Return to Day ${d.day}</button></div>
+    <div class="stage stage-module lab-stage"><h2 class="stage-title">${esc(m.title)}</h2><div class="stage-body">${window.CSPractice ? CSPractice.html(m) : ""}</div></div>`;
 }
 function closeOverlay(){ const o = document.getElementById("overlay"); if(o) o.remove(); }
 function overlay(head, body){
@@ -1463,9 +1506,11 @@ function render(){
   else if(state.view === "day" && dayByNum(state.dayNum)) main = viewDay();
   else if(state.view === "player" && dayByNum(state.dayNum)) main = viewPlayer();
   else if(state.view === "desk") main = LNDesk.view();
+  else if(state.view === "practice") main = viewPracticeLab();
+  else if(state.view === "lab" && moduleById(state.labId)) main = viewLab();
   else if(state.view === "scorecard" && !state.isAdmin) main = CSScore.view();
   else { state.view = "dashboard"; main = viewDashboard(); }
-  app.innerHTML = (state.view === "pendingApproval" ? "" : topbar()) + `<main class="${state.view === "desk" ? "main-wide" : state.view === "player" || state.view === "day" ? "main-player" : state.view === "dashboard" ? "main-dash" : ""}">${main}</main>` + footer();
+  app.innerHTML = (state.view === "pendingApproval" ? "" : topbar()) + `<main class="${state.view === "desk" ? "main-wide" : state.view === "player" || state.view === "day" ? "main-player" : state.view === "lab" ? "main-lab" : state.view === "practice" ? "main-dash main-practice" : state.view === "dashboard" ? "main-dash" : ""}">${main}</main>` + footer();
   if(window.CSPresenter) CSPresenter.refresh();
   if(document.querySelector(".ld-sheet")) LNDesk.after();   // the Lien Desk, or a Net Sheet embedded in a day's step
 }

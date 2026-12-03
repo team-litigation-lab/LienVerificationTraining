@@ -484,10 +484,15 @@ window.CS_PRACTICE = {
 };
 
 (function(){
+  /* 🎯 The simulation workspace: the trainee works the file at their desk, as the Settlement and Liens Specialist.
+     Left, 📂 the case file (the scenario's documents, as they arrived); right, the work in front of them: the call, the
+     email or the document (who + line), the decision, the figure to work out (the math can be typed: 4200+850+6150),
+     the entry to write, or the steps to order. ✍️ A Knowledge Check is one question at a time, centered.
+     One screen: on a laptop or larger the step never scrolls; its type steps down (--px-k) until it fits. */
   const E = (t) => window.esc(t);
   const tidy = (t) => String(t == null ? "" : t).replace(/[‐-―−]/g, "-").replace(/\s+/g, " ").trim();
   const sims = () => window.CS_PRACTICE;
-  const runs = {};   // module id -> { si, k, got: [[earned, worth] per step], answered, input }
+  const runs = {};   // module id -> { at, got: [[earned, worth] per step], answered, input }
   function simOf(m){ return sims()[m.sim]; }
   function steps(sim){ return sim.scenarios.flatMap((s, si) => s.steps.map((st, k) => ({ si, k, st }))); }
   function worth(st){ return st.t === "fields" ? st.fields.length : st.t === "order" ? st.items.length : 1; }
@@ -497,25 +502,57 @@ window.CS_PRACTICE = {
   const fmt = (st, v) => st.unit === "$" ? money(v) : st.unit === "%" ? Number(v).toFixed(2) + "%" : String(v);
   // The shuffled order of an order step's items, kept for the run (indices into items).
   function shuffled(r, n){ if(!r.perm || r.perm.length !== n){ const p = [...Array(n).keys()]; for(let i = n - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; } if(p.every((x, i) => x === i) && n > 1) [p[0], p[1]] = [p[1], p[0]]; r.perm = p; } return r.perm; }
-
-  function scoreOf(r){ const e = r.got.reduce((a, g) => a + g[0], 0), w = r.got.reduce((a, g) => a + g[1], 0); return w ? Math.round(100 * e / w) : 0; }
+  function scoreOf(r){ const e = r.got.reduce((a, g) => a + (g ? g[0] : 0), 0), w = r.got.reduce((a, g) => a + (g ? g[1] : 0), 0); return w ? Math.round(100 * e / w) : 0; }
 
   // ✍️ a Knowledge Check (questions on the lessons) vs 🎯 a simulation (the real work, on a real file)
   const isCheck = (sim) => /knowledge check/i.test(sim.title || "");
   const icon = (sim) => isCheck(sim) ? "✍️" : "🎯";
+  const role = () => ((window.COURSE || window.LN_COURSE || {}).role) || "Specialist";
+
+  // How a line reaches you: a call, an email, or a document on the file (a step can say so itself: via).
+  function channel(st){
+    if(st.via) return st.via;
+    const w = String(st.who || "");
+    if(/e-?mail|adjuster|@/i.test(w)) return "email";
+    if(/letter|notice|eob|ledger|statement|fax|document|release|payoff|bill|invoice|form|portal|record|note\b|sheet/i.test(w)) return "doc";
+    return "call";
+  }
+  function channelHtml(st){
+    const v = channel(st);
+    const head = v === "email" ? `✉️ Email from <b>${E(st.who)}</b>` : v === "doc" ? `📄 On the file: <b>${E(st.who)}</b>` : `📞 On the phone with <b>${E(st.who)}</b>`;
+    return `<div class="px-ch px-ch-${v}"><div class="px-ch-h">${head}</div><div class="px-say">${v === "call" ? "“" + E(st.line) + "”" : E(st.line)}</div></div>`;
+  }
+  // The case file: each brief line as it reads on the document (a "Name: value" line, a ledger line split at " · ", a quote).
+  function fileLine(b){
+    const t = String(b);
+    if(/^["“]/.test(t)) return `<div class="px-dl px-dq">${E(t)}</div>`;
+    const kv = /^([A-Z][A-Za-z'’ /&().-]{1,38}):\s+(.+)$/.exec(t);
+    if(kv && !/ · /.test(kv[1])) return `<div class="px-dl px-kv"><span>${E(kv[1])}</span><b>${E(kv[2])}</b></div>`;
+    if(/ · /.test(t)){ const c = t.split(" · "); return `<div class="px-dl px-row">${c.map((x, i) => `<span class="${/^[−–-]?\s?\$[\d,]+(\.\d+)?$/.test(x.trim()) ? "px-amt" : i === 0 ? "px-c0" : ""}">${E(x)}</span>`).join("")}</div>`; }
+    return `<div class="px-dl">${E(t)}</div>`;
+  }
+  function dots(sim, r){
+    return `<span class="px-dots" aria-hidden="true">${sim.scenarios.map((s, si) => `<span class="${si < steps(sim)[r.at].si ? "done" : si === steps(sim)[r.at].si ? "on" : ""}"></span>`).join("")}</span>`;
+  }
+
   function html(m){
     const sim = simOf(m);
     if(!sim) return `<div class="empty">This practice session isn't set up yet.</div>`;
-    const r = run(m.id), all = steps(sim), prev = saved(m.id);
+    const r = run(m.id), all = steps(sim), prev = saved(m.id), kc = isCheck(sim);
     if(r.at >= all.length) return doneHtml(m, sim, r);
-    if(r.at === 0 && !r.started) return `<div class="px-card px-intro"><h3>${icon(sim)} ${E(sim.title)}</h3><p>${E(sim.intro)}</p>
-      <p class="px-meta">${isCheck(sim) ? `${all.filter((x) => !x.st.proc).length} questions + ${all.filter((x) => x.st.proc).length} process questions` : `${sim.scenarios.length} scenario${sim.scenarios.length === 1 ? "" : "s"} · ${all.length} step${all.length === 1 ? "" : "s"}`} · scored out of 100${prev ? ` · your best so far: <b>${prev.best}</b>` : ""}</p>
-      <button class="btn btn-primary" type="button" onclick="CSPractice.start('${m.id}')">${isCheck(sim) ? "Start the Knowledge Check" : "Start the simulation"} →</button></div>`;
+    if(r.at === 0 && !r.started) return `<div class="px-card px-intro"><h3>${icon(sim)} ${E(sim.title)}</h3>
+      ${kc ? "" : `<p class="px-desk">🗂 You're the <b>${E(role())}</b> on the file. Each scenario lands on your desk as it would at work: read the case file, take the call or the email, run the numbers, write the entries, and decide within your authority.</p>`}
+      <p>${E(sim.intro)}</p>
+      <p class="px-meta">${kc ? `${all.filter((x) => !x.st.proc).length} questions + ${all.filter((x) => x.st.proc).length} process questions` : `${sim.scenarios.length} scenario${sim.scenarios.length === 1 ? "" : "s"} · ${all.length} step${all.length === 1 ? "" : "s"}`} · scored out of 100${prev ? ` · your best so far: <b>${prev.best}</b>` : ""}</p>
+      <button class="btn btn-primary" type="button" onclick="CSPractice.start('${m.id}')">${kc ? "Start the Knowledge Check" : "Start the simulation"} →</button></div>`;
     const cur = all[r.at], sc = sim.scenarios[cur.si], st = cur.st;
-    return `<div class="px-head"><span class="mono">${isCheck(sim) ? `Question ${r.at + 1} of ${all.length}` : `Scenario ${cur.si + 1} of ${sim.scenarios.length} · Step ${r.at + 1} of ${all.length}`}</span><span class="mono">Score so far: ${scoreOf(r)}</span></div>
-      <div class="px-card px-brief"><b>${E(sc.title)}</b><ul>${sc.brief.map((b) => `<li>${E(b)}</li>`).join("")}</ul></div>
-      <div class="px-card px-step">${st.who ? `<div class="px-line"><span class="px-who">${E(st.who)}</span><span class="px-say">${E(st.line)}</span></div>` : ""}
-        ${st.proc ? `<div class="px-tag">🧭 Process question</div>` : ""}<p class="px-q">${E(st.q)}</p>${stepHtml(m, r, st)}</div>`;
+    const task = `<div class="px-card px-step">${st.who ? channelHtml(st) : ""}
+        ${st.proc ? `<div class="px-tag">🧭 Process question</div>` : kc ? "" : `<div class="px-move">Your move</div>`}<p class="px-q">${E(st.q)}</p>${stepHtml(m, r, st)}</div>`;
+    if(kc) return `<div class="px-head"><span class="mono">✍️ Question ${r.at + 1} of ${all.length}</span><span class="mono">Score so far: ${scoreOf(r)}</span></div>
+      <div class="px-work px-work-kc">${task}</div>`;
+    return `<div class="px-head"><span class="mono">🎯 Scenario ${cur.si + 1} of ${sim.scenarios.length} ${dots(sim, r)} Step ${r.at + 1} of ${all.length}</span><span class="mono">Score so far: ${scoreOf(r)}</span></div>
+      <div class="px-work"><section class="px-file" aria-label="Case file"><div class="px-file-h">📂 Case file · <b>${E(sc.title)}</b></div>
+        <div class="px-doc px-brief">${sc.brief.map(fileLine).join("")}</div></section>${task}</div>`;
   }
 
   function stepHtml(m, r, st){
@@ -535,36 +572,65 @@ window.CS_PRACTICE = {
     }
     if(st.t === "number"){
       const ok = done && Math.abs(r.input - st.answer) <= st.tol;
-      return `<label class="field px-num"><span>${st.unit === "$" ? "Amount ($)" : st.unit === "%" ? "Percent (%)" : "Answer"}</span><input id="px-${id}-n" inputmode="decimal" ${done ? `value="${E(r.input)}" disabled` : ""} autocomplete="off"></label>
+      return `<label class="field px-num"><span>${st.unit === "$" ? "Amount ($)" : st.unit === "%" ? "Percent (%)" : "Answer"} · 🧮 type the figure or the math</span><input id="px-${id}-n" inputmode="decimal" placeholder="e.g. 4200 + 850 + 6150" ${done ? `value="${E(r.raw != null ? r.raw : r.input)}" disabled` : `oninput="CSPractice.preview('${id}')" onkeydown="if(event.key==='Enter')CSPractice.checkNumber('${id}')"`} autocomplete="off"></label>
+        <div class="px-calc" id="px-${id}-calc">${done && r.raw != null && String(r.raw) !== String(r.input) ? "= " + E(fmt(st, r.input)) : ""}</div>
         ${done ? `<div class="px-fb ${ok ? "ok" : "bad"}">${ok ? "✅ " : `✗ The answer is ${E(fmt(st, st.answer))}. `}${E(st.fb)}</div>${nextBtn(id)}` : `<button class="btn btn-primary" type="button" onclick="CSPractice.checkNumber('${id}')">Check</button>`}`;
     }
     if(st.t === "order"){
       const perm = shuffled(r, st.items.length), picked = r.pick || [];
       if(done) return `<ol class="px-order">${st.items.map((t, i) => { const ok = r.input[i] === i; return `<li class="${ok ? "ok" : "bad"}">${ok ? "✅" : "✗"} ${E(st.items[r.input[i]])}${ok ? "" : ` <span class="px-should">(should be: ${E(t)})</span>`}</li>`; }).join("")}</ol>${nextBtn(id)}`;
-      return `<p class="px-meta">Click the steps in the order they happen.${picked.length ? ` <button class="btn btn-sm btn-ghost" type="button" onclick="CSPractice.unpick('${id}')">↶ Undo</button>` : ""}</p>
-        <ol class="px-order">${picked.map((i) => `<li>${E(st.items[i])}</li>`).join("")}</ol>
-        <div class="px-opts">${perm.filter((i) => !picked.includes(i)).map((i) => `<button class="px-opt" type="button" onclick="CSPractice.pick('${id}', ${i})">${E(st.items[i])}</button>`).join("")}</div>`;
+      return `<p class="px-meta">Click the steps in the order you'd do them.${picked.length ? ` <button class="btn btn-sm btn-ghost" type="button" onclick="CSPractice.unpick('${id}')">↶ Undo</button>` : ""}</p>
+        ${picked.length ? `<ol class="px-order">${picked.map((i) => `<li>${E(st.items[i])}</li>`).join("")}</ol>` : ""}
+        <div class="px-opts px-opts-order">${perm.filter((i) => !picked.includes(i)).map((i) => `<button class="px-opt" type="button" onclick="CSPractice.pick('${id}', ${i})">${E(st.items[i])}</button>`).join("")}</div>`;
     }
     return "";
   }
   function fieldOk(f, v){ try{ return new RegExp(f.re, "i").test(tidy(v).replace(/\s*-\s*/g, " - ")); }catch(e){ return false; } }
-  function nextBtn(id){ return `<div class="px-next"><button class="btn btn-primary" type="button" onclick="CSPractice.next('${id}')">Next question →</button></div>`; }
+  function nextBtn(id){ return `<div class="px-next"><button class="btn btn-primary" type="button" onclick="CSPractice.next('${id}')">Next →</button></div>`; }
+  // A figure as typed: a number, or the math (+ − × ÷, brackets; 12% is 0.12 unless the answer is itself a percent).
+  function evalNum(raw, unit){
+    let t = String(raw || "").replace(/[$,\s]/g, "").replace(/[×x]/g, "*").replace(/÷/g, "/").replace(/[−–]/g, "-");
+    t = unit === "%" ? t.replace(/%/g, "") : t.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
+    if(!t || !/^[0-9+\-*/().]+$/.test(t)) return NaN;
+    try{ const v = Function(`"use strict";return (${t});`)(); return typeof v === "number" && isFinite(v) ? Math.round(v * 10000) / 10000 : NaN; }catch(e){ return NaN; }
+  }
 
   function doneHtml(m, sim, r){
-    const s = scoreOf(r), prev = saved(m.id);
-    return `<div class="px-card px-done"><h3>${icon(sim)} ${E(sim.title)}: ${s}/100</h3>
-      <p>${s >= 80 ? "Well done: you're ready for the live work." : "Go back over the feedback, then try again: aim for 80 or more."}${prev ? ` Your best: <b>${prev.best}</b> (${prev.runs} run${prev.runs === 1 ? "" : "s"}).` : ""}</p>
+    const s = scoreOf(r), prev = saved(m.id), all = steps(sim);
+    const per = isCheck(sim) ? "" : `<div class="px-review">${sim.scenarios.map((sc, si) => { const g = all.map((x, i) => [x, r.got[i]]).filter(([x, g]) => x.si === si && g); const e = g.reduce((a, [, x]) => a + x[0], 0), w = g.reduce((a, [, x]) => a + x[1], 0); const p = w ? Math.round(100 * e / w) : 0;
+      return `<div class="px-rv ${p >= 80 ? "ok" : "bad"}"><span>${E(sc.title)}</span><b>${p}</b></div>`; }).join("")}</div>`;
+    return `<div class="px-card px-done"><h3>${icon(sim)} ${E(sim.title)}: ${s}/100</h3>${per}
+      <p>${s >= 80 ? (isCheck(sim) ? "Well done: you know today's lessons." : "Well done: you worked the file the way the job needs it.") : "Go back over the feedback, then try again: aim for 80 or more."}${prev ? ` Your best: <b>${prev.best}</b> (${prev.runs} run${prev.runs === 1 ? "" : "s"}).` : ""}</p>
       <button class="btn btn-ghost" type="button" onclick="CSPractice.reset('${m.id}')">↻ Try again</button></div>`;
   }
 
-  // Draws the run again; after an answer the feedback and Next are scrolled into view, on a new step the first box is focused.
+  // 📐 One screen: on a laptop or larger the step fits the stage without scrolling; its type steps down until it does.
+  function fit(el){
+    if(!el || !el.isConnected) return;
+    const cols = [...el.querySelectorAll(".px-work > *")];
+    [el, ...cols].forEach((x) => x.style.removeProperty("--px-k"));
+    if(innerWidth < 1000 || innerHeight < 480) return;   // a phone or a tiny window scrolls as before
+    const host = el.closest(".stage-body") || el.parentElement; if(!host) return;
+    const bottom = () => host.getBoundingClientRect().bottom - 2;
+    const over = () => host.scrollHeight - host.clientHeight > 1 || el.scrollHeight - el.clientHeight > 1;
+    // each column (the case file, the task) steps its own type down until its bottom is on screen
+    const shrink = (c, min) => { let k = parseFloat(c.style.getPropertyValue("--px-k")) || 1; c.style.setProperty("--px-k", String(k)); while(c.getBoundingClientRect().bottom > bottom() && k > min){ k = Math.round((k - 0.04) * 100) / 100; c.style.setProperty("--px-k", String(k)); } };
+    cols.forEach((c) => shrink(c, 0.56));
+    // then, if anything is still over (the header, an intro or a result card), the whole step, and the columns again
+    let k = 1;
+    while(over() && k > 0.56){ k = Math.round((k - 0.04) * 100) / 100; el.style.setProperty("--px-k", String(k)); cols.forEach((c) => shrink(c, 0.48)); }
+  }
+  const fitAll = () => document.querySelectorAll(".px-box").forEach(fit);
+  let rt = 0;
+  if(typeof window.addEventListener === "function") window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(fitAll, 80); });
+  if(typeof document !== "undefined" && typeof document.addEventListener === "function") document.addEventListener("fullscreenchange", () => setTimeout(fitAll, 120));
+
   function redraw(id){
     const el = document.getElementById("px-" + id), m = window.moduleById(id); if(!el || !m) return;
-    el.innerHTML = html(m);
-    const after = el.querySelector(".px-next, .px-done"), f = el.querySelector("input:not([disabled])");
-    if(after && after.scrollIntoView) after.scrollIntoView({ block: "nearest" });
-    else if(f) f.focus({ preventScroll: false });
-    else { const st = el.querySelector(".px-step"); if(st && st.scrollIntoView) st.scrollIntoView({ block: "nearest" }); }
+    el.innerHTML = html(m); fit(el);
+    const f = el.querySelector("input:not([disabled])");
+    if(f) f.focus({ preventScroll: true });
+    if(innerWidth < 1000 || innerHeight < 480){ const after = el.querySelector(".px-next, .px-done") || el.querySelector(".px-step"); if(after && after.scrollIntoView) after.scrollIntoView({ block: "nearest" }); }
   }
   function record(id, st, earned){ const r = run(id); r.got[r.at] = [earned, worth(st)]; r.answered = true; }
   function current(id){ const m = window.moduleById(id), sim = simOf(m); return steps(sim)[run(id).at].st; }
@@ -577,23 +643,104 @@ window.CS_PRACTICE = {
     window.saveProgress();
   }
 
+  // 🇺🇸 The module's background: light, over the American flag.
+  const FLAG = (() => {
+    const W = 1235, H = 650, s = H / 13, cw = 494, ch = 7 * s, G = cw / 12, R = 0.0308 * H;
+    let stripes = "", d = "";
+    for(let i = 0; i < 13; i += 2) stripes += `<rect y="${(i * s).toFixed(1)}" width="${W}" height="${s.toFixed(1)}" fill="#B22234"/>`;
+    for(let row = 0; row < 9; row++) for(let c = 0; c < (row % 2 ? 5 : 6); c++){
+      const cx = G * (row % 2 ? 2 * c + 2 : 2 * c + 1), cy = ch / 10 * (row + 1);
+      for(let k = 0; k < 10; k++){ const a = Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? R * 0.382 : R; d += (k ? "L" : "M") + (cx + rr * Math.cos(a)).toFixed(1) + " " + (cy - rr * Math.sin(a)).toFixed(1); }
+      d += "Z";
+    }
+    return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><rect width="${W}" height="${H}" fill="#fff"/>${stripes}<rect width="${cw}" height="${ch.toFixed(1)}" fill="#3C3B6E"/><path fill="#fff" d="${d}"/></svg>`);
+  })();
+  const K = (px) => `calc(var(--px-k, 1) * ${px})`;
+  const CSS = `
+/* 🎯✍️ The practice stage (js/cs-practice.js): light, over the American flag; one screen; the simulation workspace */
+.stage-shell:has(.px-box),.stage:has(.px-box){background:linear-gradient(180deg, rgba(255,255,255,.84), rgba(244,246,251,.9)), url("${FLAG}") center / cover no-repeat !important;color:#1E2340;}
+.stage-shell:has(.px-box){box-shadow:0 18px 40px -24px rgba(20,24,48,.45);border:1px solid #DDE1EC;}
+.stage:has(.px-box){box-shadow:none;border:1px solid rgba(30,35,64,.1);}
+.stage:has(.px-box) .stage-title{color:#1E2340 !important;text-shadow:none !important;font-size:${K("clamp(20px, 1.6vw, 28px)")} !important;margin-bottom:4px !important;padding-bottom:4px !important;text-align:center;}
+.stage:has(.px-box) .stage-title::after{background:#B22234 !important;}
+.stage:has(.px-box) .stage-chiprow{display:none !important;}
+.stage-module:has(.px-box) .stage-body{overflow-y:auto;}
+@media (min-width:1000px) and (min-height:480px){ .stage-module:has(.px-box) .stage-body{overflow:hidden !important;} }
+.px-box{display:flex;flex-direction:column;gap:${K("8px")};color:#1E2340;max-width:1500px;width:100%;margin:0 auto;}
+.px-card{background:#fff;border-radius:14px;padding:${K("14px")} ${K("22px")};box-shadow:0 6px 22px -12px rgba(20,24,48,.35);border:1px solid #E4E7EF;}
+.px-head{display:flex;justify-content:center;align-items:center;gap:${K("26px")};flex-wrap:wrap;color:#1E2340 !important;font-size:${K("15px")} !important;font-weight:800;}
+.px-head .mono{color:#1E2340 !important;font-weight:800;background:rgba(255,255,255,.9);border-radius:999px;padding:3px 14px;border:1px solid #E1E4EE;display:inline-flex;align-items:center;gap:8px;}
+.px-dots{display:inline-flex;gap:5px;} .px-dots span{width:10px;height:10px;border-radius:50%;background:#D5D9E6;} .px-dots span.on{background:#B22234;} .px-dots span.done{background:#3C3B6E;}
+.px-work{display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1.15fr);gap:${K("12px")};align-items:start;}
+.px-work-kc{grid-template-columns:minmax(0, 1fr);max-width:1050px;width:100%;margin:0 auto;}
+@media (max-width:999px){ .px-work{grid-template-columns:minmax(0, 1fr);} }
+.px-file{background:#FFFDF8;border-radius:14px;border:1px solid #E7DFCF;box-shadow:0 6px 22px -12px rgba(20,24,48,.35);overflow:hidden;}
+.px-file-h{background:#1E2340;color:#fff;padding:${K("8px")} ${K("16px")};font-size:${K("15px")};font-weight:700;border-bottom:4px solid #B22234;}
+.px-file-h b{color:#F2A65E;}
+.px-doc{padding:${K("10px")} ${K("16px")};display:flex;flex-direction:column;gap:${K("5px")};font-size:${K("clamp(15px, calc(.45vw + 10px), 18px)")};line-height:1.35;font-weight:600;}
+.px-dl{padding:${K("3px")} 0;border-bottom:1px dashed #E7DFCF;} .px-dl:last-child{border-bottom:0;}
+.px-kv{display:grid;grid-template-columns:minmax(6.5em, max-content) 1fr;gap:10px;} .px-kv span{color:#6A6F82;font-weight:700;} .px-kv b,.px-doc b{font-weight:800;font-family:inherit !important;text-transform:none !important;letter-spacing:0 !important;font-size:inherit !important;color:#1E2340 !important;}
+.px-row{display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;} .px-row .px-c0{font-family:var(--font-mono, ui-monospace, monospace);font-size:.92em;color:#4A5160;}
+.px-row .px-amt{margin-left:auto;font-weight:900;font-family:var(--font-mono, ui-monospace, monospace);}
+.px-dq{font-style:italic;color:#7A2A1D;border-left:4px solid #B22234;padding-left:10px;background:#FBF4F2;border-bottom:0;border-radius:4px;}
+.px-step{display:flex;flex-direction:column;}
+.px-ch{border-radius:12px;padding:${K("8px")} ${K("14px")};margin-bottom:${K("8px")};border:1px solid #D9DEEA;background:#F4F6FB;}
+.px-ch-h{font-size:${K("13.5px")};font-weight:800;letter-spacing:.03em;color:#3C3B6E;text-transform:uppercase;}
+.px-ch-call{background:#EEF6F0;border-color:#CFE5D6;} .px-ch-call .px-ch-h{color:#11734b;}
+.px-ch-doc{background:#FFFDF8;border-color:#E7DFCF;} .px-ch-doc .px-ch-h{color:#7A4A1D;}
+.px-ch .px-say{display:block;font-size:${K("clamp(16px, calc(.55vw + 10px), 20px)")} !important;font-weight:700;font-style:italic;margin-top:3px;color:#1E2340;}
+.px-move{align-self:center;font-size:${K("12.5px")};font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#B22234;}
+.px-tag{display:block;width:fit-content;margin:0 auto ${K("6px")};padding:3px 12px;border-radius:999px;background:#1E2340;color:#F2A65E;font-size:${K("13px")};font-weight:900;letter-spacing:.06em;text-transform:uppercase;}
+.px-q{font-size:${K("clamp(19px, calc(.9vw + 9px), 26px)")} !important;font-weight:900 !important;text-align:center;line-height:1.3;color:#1E2340;margin:${K("4px")} 0 ${K("10px")} !important;}
+.px-opts{display:flex;flex-direction:column;gap:${K("7px")} !important;max-width:900px;width:100%;margin:0 auto;}
+.px-opt{text-align:center !important;padding:${K("10px")} ${K("16px")} !important;border-radius:10px;border:1.5px solid #CFD4E2;background:#fff;color:#1E2340;font:inherit;font-size:${K("clamp(15px, calc(.5vw + 10px), 19px)")} !important;font-weight:700;line-height:1.3;cursor:pointer;min-height:${K("42px")};}
+.px-opt:hover:not(:disabled),.px-opt:focus-visible{border-color:#B22234;outline:none;background:#FFF8F6;}
+.px-opt:disabled{cursor:default;opacity:.72;}
+.px-opt.ok{border-color:#11734b;background:#E3F3EA;opacity:1;} .px-opt.bad{border-color:#b10202;background:#FBE4E1;opacity:1;}
+.px-opts-order{display:grid !important;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));max-width:none;}
+.px-fb{margin:${K("8px")} auto 0;padding:${K("8px")} ${K("14px")};border-radius:10px;font-size:${K("clamp(14px, calc(.45vw + 10px), 18px)")} !important;font-weight:700;text-align:center;max-width:900px;width:100%;}
+.px-fb.ok{background:#E3F3EA;color:#0E5A3A;} .px-fb.bad{background:#FBE4E1;color:#8A1C12;}
+.px-fields,.px-num{max-width:900px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:${K("4px")};}
+.px-box .field{margin:0 !important;display:flex;flex-direction:column;gap:${K("3px")};}
+.px-fields .px-fb{margin-top:0;padding:${K("4px")} ${K("10px")};}
+.px-box .field span{font-size:${K("13px")};font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#4A5160;}
+.px-fields .field input,.px-num input{width:100%;font-size:${K("18px")};font-weight:700;padding:${K("9px")} 12px;border-radius:10px;border:1.5px solid #CFD4E2;}
+.px-calc{text-align:center;font-weight:900;color:#3C3B6E;font-size:${K("17px")};min-height:${K("22px")};}
+.px-order{margin:0 auto ${K("8px")};padding-left:26px;display:flex;flex-direction:column;gap:${K("4px")};font-size:${K("clamp(15px, calc(.45vw + 10px), 18px)")} !important;font-weight:700;max-width:900px;width:100%;}
+.px-order li.ok{color:#0E5A3A;} .px-order li.bad{color:#8A1C12;} .px-should{font-size:.85em;color:#4A5160;}
+.px-meta{font-size:${K("15px")} !important;font-weight:800 !important;text-align:center;margin:0 0 ${K("6px")};}
+.px-next{display:flex;justify-content:center;margin-top:${K("8px")};}
+.px-step > .btn-primary{align-self:center;margin-top:${K("8px")};}
+.px-box .btn{font-size:${K("16px")};font-weight:800;padding:${K("9px")} 22px;}
+.px-intro,.px-done{text-align:center;max-width:1000px;width:100%;margin:auto;}
+.px-intro h3,.px-done h3{margin:0 0 8px;font-size:${K("clamp(22px, calc(1.3vw + 8px), 32px)")} !important;font-weight:900;color:#1E2340;}
+.px-intro p,.px-done p{font-size:${K("clamp(16px, calc(.55vw + 10px), 20px)")};font-weight:700;margin:0 0 10px;}
+.px-desk{background:#F4F6FB;border-radius:10px;padding:8px 14px;border-left:5px solid #B22234;text-align:left;}
+.px-review{display:flex;flex-direction:column;gap:6px;max-width:720px;margin:0 auto 12px;}
+.px-rv{display:flex;justify-content:space-between;gap:12px;padding:6px 14px;border-radius:10px;font-weight:800;font-size:${K("17px")};}
+.px-rv.ok{background:#E3F3EA;color:#0E5A3A;} .px-rv.bad{background:#FBE4E1;color:#8A1C12;}
+`;
+  if(typeof document !== "undefined" && document.getElementById && document.createElement && !document.getElementById("px-style")){ const s = document.createElement("style"); s.id = "px-style"; s.textContent = CSS; (document.head || document.documentElement).appendChild(s); }
+
   window.CSPractice = {
-    sims: () => sims(), steps: (sim) => steps(sim), fieldOk,
-    html: (m) => `<div class="px-box" id="px-${m.id}">${html(m)}</div>`,
+    sims: () => sims(), steps: (sim) => steps(sim), fieldOk, evalNum, fit,
+    html: (m) => { setTimeout(() => fit(document.getElementById("px-" + m.id)), 0); return `<div class="px-box" id="px-${m.id}">${html(m)}</div>`; },
     start(id){ const r = run(id); r.started = true; redraw(id); },
     choose(id, i){ const st = current(id), r = run(id); if(r.answered) return; r.input = i; record(id, st, st.options[i].ok ? 1 : 0); redraw(id); },
     checkFields(id){ const st = current(id), r = run(id); const v = st.fields.map((f, i) => (document.getElementById(`px-${id}-f${i}`) || {}).value || "");
       if(v.some((x) => !x.trim())){ window.toast("Fill in every box first."); return; }
       r.input = v; record(id, st, st.fields.filter((f, i) => fieldOk(f, v[i])).length); redraw(id); },
-    checkNumber(id){ const st = current(id), r = run(id), raw = ((document.getElementById(`px-${id}-n`) || {}).value || "").replace(/[$,%\s]/g, "");
-      if(raw === "" || isNaN(Number(raw))){ window.toast("Enter a number."); return; }
-      r.input = Number(raw); record(id, st, Math.abs(r.input - st.answer) <= st.tol ? 1 : 0); redraw(id); },
+    preview(id){ const st = current(id), raw = (document.getElementById(`px-${id}-n`) || {}).value || "", out = document.getElementById(`px-${id}-calc`); if(!out) return;
+      const v = evalNum(raw, st.unit); out.textContent = /[+\-*/×÷()%]/.test(raw.replace(/^-/, "").replace(st.unit === "%" ? /%$/ : /$^/, "")) && !isNaN(v) ? "= " + fmt(st, v) : ""; },
+    checkNumber(id){ const st = current(id), r = run(id); if(r.answered) return; const raw = ((document.getElementById(`px-${id}-n`) || {}).value || "").trim(), v = evalNum(raw, st.unit);
+      if(raw === "" || isNaN(v)){ window.toast("Enter a number, or the math (e.g. 4200 + 850)."); return; }
+      r.raw = raw; r.input = v; record(id, st, Math.abs(v - st.answer) <= st.tol ? 1 : 0); redraw(id); },
     pick(id, i){ const st = current(id), r = run(id); r.pick = (r.pick || []).concat(i);
       if(r.pick.length === st.items.length){ r.input = r.pick; record(id, st, r.pick.filter((x, j) => x === j).length); }
       redraw(id); },
     unpick(id){ const r = run(id); r.pick = (r.pick || []).slice(0, -1); redraw(id); },
     next(id){ const r = run(id), m = window.moduleById(id), n = steps(simOf(m)).length;
-      r.at++; r.answered = false; r.input = null; r.pick = null; r.perm = null;
+      r.at++; r.answered = false; r.input = null; r.raw = null; r.pick = null; r.perm = null;
       if(r.at >= n) finish(id); redraw(id); },
     reset(id){ runs[id] = { at: 0, got: [], answered: false, input: null, started: true }; redraw(id); },
     score: (id) => scoreOf(run(id)),
