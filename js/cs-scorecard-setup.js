@@ -34,8 +34,8 @@ const SRC = window.CSScoreSource = {
 function stepsLine(d, t){
   if(!d || !Array.isArray(d.modules) || !d.modules.length) return "";
   const dp = ((t || {}).dayProgress || {})[d.day] || ((t || {}).dayProgress || {})[String(d.day)] || {};
-  const done = d.modules.filter((m) => dp.modules && dp.modules[m.id]).length;
-  return `📚 Steps ${dp.done ? d.modules.length : done} / ${d.modules.length}`;
+  const ms = d.modules.filter((m) => m.kind !== "video" && m.kind !== "videos"), done = ms.filter((m) => dp.modules && dp.modules[m.id]).length;
+  return `📚 Steps ${dp.done ? ms.length : done} / ${ms.length}`;
 }
 // CSScore's card, in the standard's shape
 function compute(rec, extra){

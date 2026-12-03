@@ -58,7 +58,8 @@ function statsOf(r){
   let steps = 0, stepsDone = 0, now = "Not started";
   days.forEach((d) => {
     const dp = ((r.dayProgress || {})[d.day]) || ((r.dayProgress || {})[String(d.day)]) || {};
-    steps += d.modules.length; stepsDone += dp.done ? d.modules.length : d.modules.filter((m) => dp.modules && dp.modules[m.id]).length;
+    const ms = d.modules.filter((m) => m.kind !== "video" && m.kind !== "videos");
+    steps += ms.length; stepsDone += dp.done ? ms.length : ms.filter((m) => dp.modules && dp.modules[m.id]).length;
   });
   const open = days.find((d) => { const dp = (r.dayProgress || {})[d.day] || (r.dayProgress || {})[String(d.day)] || {}; return !dp.done; });
   if(!open) now = "✓ All days done";
