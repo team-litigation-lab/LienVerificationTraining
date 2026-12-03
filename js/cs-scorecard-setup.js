@@ -30,12 +30,19 @@ const SRC = window.CSScoreSource = {
   }
 };
 
+// 📚 the day's steps done, as the trainee's card shows them (dayProgress[day].modules)
+function stepsLine(d, t){
+  if(!d || !Array.isArray(d.modules) || !d.modules.length) return "";
+  const dp = ((t || {}).dayProgress || {})[d.day] || ((t || {}).dayProgress || {})[String(d.day)] || {};
+  const done = d.modules.filter((m) => dp.modules && dp.modules[m.id]).length;
+  return `📚 Steps ${dp.done ? d.modules.length : done} / ${d.modules.length}`;
+}
 // CSScore's card, in the standard's shape
 function compute(rec, extra){
   const id = rec.id, t = asObj((extra || {})["trainee:" + id]) || rec, prog = asObj((extra || {})["progress:" + id]) || {};
   const s = CSScore.compute(t, prog);
   return {
-    days: s.days.map((x, i) => ({ n: x.day, score: x.score, result: x.result, remark: x.remark,
+    days: s.days.map((x, i) => ({ n: x.day, score: x.score, result: x.result, remark: x.remark, progress: stepsLine(COURSE().days[i], t),
       pieces: CSScore.rowsOf(COURSE().days[i], t, prog).map((p) => ({ name: p.name, sub: p.sub, score: p.score, why: p.why, great: p.great, wrong: p.wrong, better: p.better })) })),
     overall: s.average, result: s.result
   };
