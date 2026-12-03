@@ -630,6 +630,19 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 .vid-ov .vid-panel .frame{width:100% !important;max-width:100% !important;height:auto !important;aspect-ratio:16/9;margin:0 !important;}
 .vid-ov .vid-panel .frame iframe{width:100%;height:100%;border:0;display:block;}
 .vid-ov .vid-tabs button.on{background:#F2A65E !important;color:#1E2340 !important;border-color:#F2A65E !important;}
+
+/* 📽 a lesson slide, as big as the screen allows (laptops first): on a slide step the page's chrome shrinks (a one-line
+   title, thin padding, a slimmer button bar, no footer line) so the slide takes the room */
+body:has(.stage .slide-frame) .footer-note{display:none;}
+body:has(.stage .slide-frame) main.main-player{padding-top:8px !important;padding-bottom:6px !important;}
+.stage:has(.slide-frame){padding:8px 12px 10px !important;}
+.stage:has(.slide-frame) .stage-title{font-size:clamp(18px, 1.4vw, 26px) !important;font-weight:900 !important;color:#1E2340 !important;background:#fff;border-radius:10px;border-bottom:4px solid #DB8437;padding:5px 16px !important;margin:0 auto 8px !important;max-width:100%;width:fit-content;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none !important;box-shadow:0 4px 14px rgba(0,0,0,.25);}
+.stage:has(.slide-frame) .stage-title::after,.stage:has(.slide-frame) .stage-title::before{display:none !important;}
+.stage:has(.slide-frame) > .stage-title + *{border-top:0 !important;}
+.stage:has(.slide-frame) .corner{display:none;}
+body:has(.stage .slide-frame) .player-bar{padding:6px 12px !important;}
+body:has(.stage .slide-frame) .player-bar .btn{padding-top:7px;padding-bottom:7px;}
+.slide-frame img{image-rendering:auto;}
 </style>
 <script>document.documentElement.classList.add("lsh-booting");setTimeout(function(){document.documentElement.classList.remove("lsh-booting");},4000);</script>
 </head>
