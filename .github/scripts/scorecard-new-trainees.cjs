@@ -75,7 +75,7 @@ const T = (id, name, batch, extra) => Object.assign({ id, name, firstName: name.
   if (!(await a.locator('#lsc-scores td.lsc-name', { hasText: 'Hal Late' }).count())) fail('Hal Late should be drawn on 🏅 Scores with no ↻ Refresh');
   await t.evaluate(async (prac) => { state.progress.practice = Object.assign({}, state.progress.practice, { [prac.id]: { best: 88, last: 88, runs: 1 } }); await kvSet('progress:' + state.traineeId, state.progress); }, prac);
   await a.evaluate(() => LSHScorecard.reload());
-  const cell = await a.evaluate((n) => { const hs = [...document.querySelectorAll('#lsc-scores thead th')].map((x) => x.textContent.trim()), i = hs.indexOf(`Day ${n} %`);
+  const cell = await a.evaluate((n) => { const hs = [...document.querySelectorAll('#lsc-scores thead tr.lsc-head th')].map((x) => x.textContent.trim()), i = hs.indexOf(`Day ${n} %`);
     const tr = [...document.querySelectorAll('#lsc-scores tbody tr')].find((x) => /Hal Late/.test(x.cells[0].textContent)); return tr && i >= 0 ? tr.cells[i].textContent.trim() : null; }, prac.day);
   if (cell !== '88%') fail(`Hal Late's practice score should reach their Day ${prac.day} cell without a ↻ Refresh: "${cell}"`);
   // 💬 📐 📚 Case Management's card features (the standard): the trainer's feedback on a graded piece (scfb:<id>: theirs to read,
@@ -87,6 +87,7 @@ const T = (id, name, batch, extra) => Object.assign({ id, name, firstName: name.
     lines: [...document.querySelectorAll('.lsc-admin .lsc-card .lsc-dayline')].map((x) => x.innerText) }));
   if (card.rub.length !== 4 || !card.rub.some((x) => /\d+%/.test(x))) fail(`📐 the card should show the rubric profile, its four dimensions with an average: ${JSON.stringify(card.rub)}`);
   if (!card.lines.some((x) => /Steps \d+ \/ \d+/.test(x) && /graded piece/.test(x))) fail(`📚 each day should show its steps and its graded pieces done: ${JSON.stringify(card.lines)}`);
+  await a.evaluate(() => document.querySelectorAll('.lsc-admin .lsc-card details.lsc-parts-d').forEach((d) => { d.open = true; }));
   const fbBox = a.locator('.lsc-admin .lsc-card details[open] .lsc-fb').filter({ has: a.locator('textarea') }).first();   // (in a day that is open: a day with nothing graded starts folded)
   await fbBox.locator('textarea').fill('Great start: keep the notes tight.');
   await fbBox.locator('button').click();
@@ -101,8 +102,8 @@ const T = (id, name, batch, extra) => Object.assign({ id, name, firstName: name.
   await t.waitForSelector('.lsc-mine #lsc-scores', { timeout: 10000 }).catch(() => fail("the trainee's 🏅 Scorecard never drew"));
   if (!/88%/.test((await t.textContent('.lsc-mine').catch(() => '')) || '')) fail("the trainee's 🏅 Scorecard should show the 88 they earned");
   if (!/Hal Late/.test((await t.textContent('.lsc-mine .lsc-hero').catch(() => '')) || '')) fail("the trainee's 🏅 Scorecard should name them");
-  await t.waitForFunction(() => /keep the notes tight/.test((document.querySelector('.lsc-mine .lsc-fb-read') || {}).innerText || ''), null, { timeout: 10000 }).catch(() => {});
-  const mineFb = await t.evaluate(() => ({ fb: (document.querySelector('.lsc-mine .lsc-fb-read') || {}).innerText || '', box: !!document.querySelector('.lsc-mine .lsc-fb textarea'), rub: !!document.querySelector('.lsc-mine .lsc-rubric') }));
+  await t.waitForFunction(() => /keep the notes tight/.test((document.querySelector('.lsc-mine .lsc-fb-read') || {}).textContent || ''), null, { timeout: 10000 }).catch(() => {});
+  const mineFb = await t.evaluate(() => ({ fb: (document.querySelector('.lsc-mine .lsc-fb-read') || {}).textContent || '', box: !!document.querySelector('.lsc-mine .lsc-fb textarea'), rub: !!document.querySelector('.lsc-mine .lsc-rubric') }));
   if (!/From your trainer/.test(mineFb.fb) || !/keep the notes tight/.test(mineFb.fb)) fail(`💬 the trainee should read their trainer's feedback under the piece: ${JSON.stringify(mineFb)}`);
   if (mineFb.box) fail('💬 a trainee should have no feedback box to write in');
   if (!mineFb.rub) fail("📐 the trainee's own card should show their rubric profile");
@@ -121,7 +122,7 @@ const T = (id, name, batch, extra) => Object.assign({ id, name, firstName: name.
   s = await shown(); want(s, 'Ivy Next', SHOW, 'a first read with a listed key that has no record'); want(s, 'Ana Old', OLD, 'a first read with a listed key that has no record');
 
   // the trainer's other tools still open: Admin's trainee list and one trainee's panel, with the standard card
-  await a.click('.nav button:has-text("Admin")');
+  await a.click('.nav button:has-text("Admin")'); await a.click('.eash-pill:has-text("Admin Master Control")'); 
   await a.waitForFunction((n) => [...document.querySelectorAll('#ad-file-pick option')].some((o) => o.textContent.includes(n)), 'Ana Old'); await a.selectOption('#ad-file-pick', { label: (await a.$$eval('#ad-file-pick option', (os, n) => os.map((o) => o.textContent).find((t) => t.includes(n)), 'Ana Old')) }); await a.click('.ad-files button:has-text("Open")');
   await a.waitForSelector('#overlay .lsc-card').catch(() => fail("▸ Open's 🏅 Scorecard tab should show the trainee's card"));
   await a.click('#overlay .ad-tabs button:has-text("Answers")');

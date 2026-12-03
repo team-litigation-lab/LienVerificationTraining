@@ -605,7 +605,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 <script src="/js/cs-videos.js?v=2026.11.27k"></script>
 <script src="/js/cs-scorecard.js?v=2026.11.28-std"></script>
 <script src="/js/cs-course.js?v=2026.11.27p"></script>
-<script src="/js/lsh-scorecard.js?v=2026.12.03-cmfeat"></script>
+<script src="/js/lsh-scorecard.js?v=2026.12.03-eapa"></script>
+<script src="/js/lsh-admin-shell.js?v=2026.12.03a"></script>   <!-- 🛡 Admin in the EA / PA sections -->
 <script src="/js/cs-scorecard-setup.js?v=2026.12.03-cmfeat"></script>
 <script src="/js/ln-desk-cases.js?v=2026.11.12"></script>
 <style>html.lsh-booting #app{visibility:hidden;}</style>
@@ -1331,24 +1332,25 @@ async function saveCourseLinks(){
 // answers, access). Course links sit folded at the bottom.
 function viewAdmin(){
   if(state.admin.rows == null && !state.admin.loading) setTimeout(loadAdmin, 0);
-  const all = state.admin.rows || [], P = state.admin.progress || {};
+  const all = state.admin.rows || [];
   const links = COURSE.days.map((d) => { const ms = d.modules.map((m, j) => !LINKED(m) ? "" : `<label class="field"><span>Module ${j + 1} · ${esc(modLabel(m))}: ${esc(m.title)} (blank = ${esc(m.link)})</span><input id="cl-${m.id}" value="${esc(((state.courseLinks || {})[m.id] || {}).link || "")}" placeholder="${m.kind === "video" ? "https://drive.google.com/file/d/…/view" : "https://www.canva.com/design/…/view"}"></label>`).join("");
     return ms ? `<h3 style="margin:14px 0 8px;font-size:16px;color:var(--navy)">Day ${d.day}: ${esc(d.title)}</h3>${ms}` : ""; }).join("");
-  // 🏅 Admin opens on the Scorecards, in the Case Management Training's format (the standard LSH Scorecard: the navy hero,
-  // 🏅 Scores and each trainee's card), then 🗂 Trainee files: one trainee's answers, Lien Desk case and access
-  return `<div class="adm-sc">${CSScore.adminView()}</div>
-    <section class="card sec ad-files" id="sc-admin"><h2>🗂 Trainee files</h2>
+  // 🛡 Admin in the EA / PA Training's sections (js/lsh-admin-shell.js): 🏅 Scorecard (Scorecards · Rankings & Progress
+  // Report · Trainees & Actions, under the navy batch banner) and 🛡 Admin Master Control (Trainee files · Videos · Course links)
+  return LSHAdmin.html({
+    files: `<div class="ad-files" id="sc-admin">
       <p class="sc-note">One trainee's answers${HAS_DESK() ? ", Lien Desk case" : ""} and access, in one place.</p>
       <div class="ad-bar"><select id="ad-file-pick" aria-label="Trainee">${state.admin.loading && !all.length ? "<option>Loading…</option>" : !all.length ? "<option>No trainees yet</option>" : all.slice().sort((x, y) => (x.name || x.id).localeCompare(y.name || y.id)).map((r) => `<option value="${esc(r.id)}">${esc(r.name || r.id)}${r.batch ? " · " + esc(r.batch) : ""}${r.archived || r.rejected ? " · access removed" : ""}</option>`).join("")}</select>
         <button class="btn btn-primary btn-sm" ${all.length ? "" : "disabled"} onclick="openTrainee(document.getElementById('ad-file-pick').value)">▸ Open</button>
         <button class="btn btn-ghost btn-sm" onclick="loadAdmin()">↻ Refresh</button></div>
-    </section>
-    ${CSVideos.adminSection()}
-    <details class="card sec ad-links"><summary><b>⚙ Course links</b> · replace a module's deck or video without a deploy</summary>
+      </div>`,
+    videos: CSVideos.adminSection(),
+    links: `<div class="ad-links">
       <p>Paste the Canva <b>view</b> link or the Drive file link. Leave a box blank to use the address in <span class="mono">js/cs-course.js</span>.</p>
       ${links}
       <button class="btn btn-primary" onclick="saveCourseLinks()">Save course links</button>
-    </details>`;
+      </div>`
+  });
 }
 function adminFilter(v){ state.admin.filter = state.admin.filter === v ? "" : v; render(); }
 function adminBatch(v){ state.admin.batch = v; render(); }
