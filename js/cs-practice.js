@@ -621,8 +621,9 @@ window.CS_PRACTICE = {
     while(over() && k > 0.56){ k = Math.round((k - 0.04) * 100) / 100; el.style.setProperty("--px-k", String(k)); cols.forEach((c) => shrink(c, 0.48)); }
   }
   const fitAll = () => document.querySelectorAll(".px-box").forEach(fit);
-  let rt = 0; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(fitAll, 80); });
-  document.addEventListener("fullscreenchange", () => setTimeout(fitAll, 120));
+  let rt = 0;
+  if(typeof window.addEventListener === "function") window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(fitAll, 80); });
+  if(typeof document !== "undefined" && typeof document.addEventListener === "function") document.addEventListener("fullscreenchange", () => setTimeout(fitAll, 120));
 
   function redraw(id){
     const el = document.getElementById("px-" + id), m = window.moduleById(id); if(!el || !m) return;
@@ -719,7 +720,7 @@ window.CS_PRACTICE = {
 .px-rv{display:flex;justify-content:space-between;gap:12px;padding:6px 14px;border-radius:10px;font-weight:800;font-size:${K("17px")};}
 .px-rv.ok{background:#E3F3EA;color:#0E5A3A;} .px-rv.bad{background:#FBE4E1;color:#8A1C12;}
 `;
-  if(!document.getElementById("px-style")){ const s = document.createElement("style"); s.id = "px-style"; s.textContent = CSS; (document.head || document.documentElement).appendChild(s); }
+  if(typeof document !== "undefined" && document.getElementById && document.createElement && !document.getElementById("px-style")){ const s = document.createElement("style"); s.id = "px-style"; s.textContent = CSS; (document.head || document.documentElement).appendChild(s); }
 
   window.CSPractice = {
     sims: () => sims(), steps: (sim) => steps(sim), fieldOk, evalNum, fit,
