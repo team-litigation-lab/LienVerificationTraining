@@ -197,8 +197,9 @@ const PROTECTED_TRAINEE_FIELDS = ["approved", "rejected", "archived", "registere
 function canRead(tok, key) {
   if (tok.role === "a") return true;
   // assign:<id> (the Lien Desk case a trainer assigned) and release:<id> (a fully executed release a trainer uploaded):
-  // a trainee reads their own, and only a trainer writes them.
-  return OWN(tok.id).includes(key) || key === `assign:${tok.id}` || key === `release:${tok.id}` || PUBLIC_READ.some((re) => re.test(key));
+  // a trainee reads their own, and only a trainer writes them. So does scfb:<id>, a trainer's 💬 feedback on each graded
+  // piece of their Scorecard (js/lsh-scorecard.js).
+  return OWN(tok.id).includes(key) || key === `scfb:${tok.id}` || key === `assign:${tok.id}` || key === `release:${tok.id}` || PUBLIC_READ.some((re) => re.test(key));
 }
 async function traineeWrite(env, tok, key, value) {
   const kv = kvOf(env);
