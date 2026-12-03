@@ -98,7 +98,7 @@ window.LN_COURSE = {
         { h: "Tracking" },
         { h: "Tutorial Video: Lien Balance Verification Request" },
         { h: "LV Guide" },
-        { h: "Practice Session: LV Request Drill" },
+        { h: "Simulation: LV Request Drill" },
         { h: "Recorded Demo" }
       ],
       trainerNotes: {"agenda": ["AM: the deck, then the LV Tutorial Video. PM: the recorded LV demo (45 minutes max), then shadowing."], "d2-lv-demo": ["All trainees must be fully prepared to perform their scheduled demonstrations. A missed demonstration due to unpreparedness counts as a missed performance and is not rescheduled.", "The only valid reason to reschedule is a Training Team factor: lack of time in the session, a scheduling conflict the training team caused, or a technical limitation.", "LV Demo metric, Time Management & Efficiency: the ideal completion time is 45 minutes. Going beyond it is a significant deduction."]},
@@ -127,7 +127,7 @@ window.LN_COURSE = {
               ["Be ready", "A demo missed because you weren't prepared counts as a missed performance and is not rescheduled."]
             ] }
           ] },
-        { id: "d2-practice", kind: "practice", sim: "lv", title: "Practice Session: LV Request Drill", label: "Practice Session",
+        { id: "d2-practice", kind: "practice", sim: "lv", title: "Simulation: LV Request Drill", label: "Simulation",
           note: "Practice the LV request before your recorded demo: the file name, the subject line and the Notes and Tasks entries, checked as you go." },
         { id: "d2-lv-demo", kind: "video", title: "Recorded Demo: Sending a Lien Balance Verification Request", label: "LV Recorded Demo",
           note: "Watch this while you wait for your turn to perform your own LV demo.",
