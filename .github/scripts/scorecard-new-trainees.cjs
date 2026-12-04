@@ -78,11 +78,35 @@ const T = (id, name, batch, extra) => Object.assign({ id, name, firstName: name.
   const cell = await a.evaluate((n) => { const hs = [...document.querySelectorAll('#lsc-scores thead tr.lsc-head th')].map((x) => x.textContent.trim()), i = hs.indexOf(`Day ${n} %`);
     const tr = [...document.querySelectorAll('#lsc-scores tbody tr')].find((x) => /Hal Late/.test(x.cells[0].textContent)); return tr && i >= 0 ? tr.cells[i].textContent.trim() : null; }, prac.day);
   if (cell !== '88%') fail(`Hal Late's practice score should reach their Day ${prac.day} cell without a ↻ Refresh: "${cell}"`);
+  // 💬 📐 📚 Case Management's card features (the standard): the trainer's feedback on a graded piece (scfb:<id>: theirs to read,
+  // never to write), the rubric profile, each day's progress line
+  const halId = await t.evaluate(() => state.traineeId);
+  await a.evaluate((id) => LSHScorecard.pick(id), halId);
+  await a.waitForSelector('.lsc-admin .lsc-card .lsc-fb textarea', { state: 'attached', timeout: 10000 }).catch(() => fail("💬 a trainee's card should have a feedback box under each graded piece"));
+  const card = await a.evaluate(() => ({ rub: [...document.querySelectorAll('.lsc-admin .lsc-card .lsc-rubric tbody tr')].map((x) => x.innerText.replace(/\s+/g, ' ').trim()),
+    lines: [...document.querySelectorAll('.lsc-admin .lsc-card .lsc-dayline')].map((x) => x.innerText) }));
+  if (card.rub.length !== 4 || !card.rub.some((x) => /\d+%/.test(x))) fail(`📐 the card should show the rubric profile, its four dimensions with an average: ${JSON.stringify(card.rub)}`);
+  if (!card.lines.some((x) => /Steps \d+ \/ \d+/.test(x) && /graded piece/.test(x))) fail(`📚 each day should show its steps and its graded pieces done: ${JSON.stringify(card.lines)}`);
+  await a.evaluate(() => document.querySelectorAll('.lsc-admin .lsc-card details.lsc-parts-d').forEach((d) => { d.open = true; }));
+  const fbBox = a.locator('.lsc-admin .lsc-card details[open] .lsc-fb').filter({ has: a.locator('textarea') }).first();   // (in a day that is open: a day with nothing graded starts folded)
+  await fbBox.locator('textarea').fill('Great start: keep the notes tight.');
+  await fbBox.locator('button').click();
+  await a.waitForFunction(() => [...document.querySelectorAll('.lsc-admin .lsc-card .lsc-fb-st')].some((x) => /Saved/.test(x.textContent)), null, { timeout: 10000 }).catch(() => fail('💬 Save feedback never said Saved'));
+  // a trainee can't write their own feedback record
+  const forged = await t.evaluate(async (id) => { try{ await api('/api/storage/set', { key: 'scfb:' + id, value: JSON.stringify({ pieces: { x: { text: 'forged' } } }) }); return 'written'; }catch(e){ return 'refused'; } }, halId);
+  if (forged !== 'refused') fail('💬 a trainee must not be able to write their own scfb:<id>');
+  const kept = await a.evaluate(async (id) => { const v = ((await api('/api/storage/get-many', { keys: ['scfb:' + id] })) || {}).values || {}; return v['scfb:' + id] || ''; }, halId);
+  if (!/keep the notes tight/.test(kept) || /forged/.test(kept)) fail(`💬 scfb:<id> should hold the trainer's feedback, untouched: ${kept}`);
   // and their own 🏅 Scorecard
   await t.click('.nav button:has-text("Scorecard")');
   await t.waitForSelector('.lsc-mine #lsc-scores', { timeout: 10000 }).catch(() => fail("the trainee's 🏅 Scorecard never drew"));
   if (!/88%/.test((await t.textContent('.lsc-mine').catch(() => '')) || '')) fail("the trainee's 🏅 Scorecard should show the 88 they earned");
   if (!/Hal Late/.test((await t.textContent('.lsc-mine .lsc-hero').catch(() => '')) || '')) fail("the trainee's 🏅 Scorecard should name them");
+  await t.waitForFunction(() => /keep the notes tight/.test((document.querySelector('.lsc-mine .lsc-fb-read') || {}).textContent || ''), null, { timeout: 10000 }).catch(() => {});
+  const mineFb = await t.evaluate(() => ({ fb: (document.querySelector('.lsc-mine .lsc-fb-read') || {}).textContent || '', box: !!document.querySelector('.lsc-mine .lsc-fb textarea'), rub: !!document.querySelector('.lsc-mine .lsc-rubric') }));
+  if (!/From your trainer/.test(mineFb.fb) || !/keep the notes tight/.test(mineFb.fb)) fail(`💬 the trainee should read their trainer's feedback under the piece: ${JSON.stringify(mineFb)}`);
+  if (mineFb.box) fail('💬 a trainee should have no feedback box to write in');
+  if (!mineFb.rub) fail("📐 the trainee's own card should show their rubric profile");
 
   // 4. the store lists a key with no record behind it (KV's list lags a delete): a new trainee is still taken in
   await a.evaluate(async () => {
@@ -98,9 +122,8 @@ const T = (id, name, batch, extra) => Object.assign({ id, name, firstName: name.
   s = await shown(); want(s, 'Ivy Next', SHOW, 'a first read with a listed key that has no record'); want(s, 'Ana Old', OLD, 'a first read with a listed key that has no record');
 
   // the trainer's other tools still open: Admin's trainee list and one trainee's panel, with the standard card
-  await a.click('.nav button:has-text("Admin")');
-  await a.waitForSelector('.ad-table td:has-text("Ana Old")');
-  await a.locator('.ad-table tbody tr', { hasText: 'Ana Old' }).locator('button:has-text("Open")').click();
+  await a.click('.nav button:has-text("Admin")'); await a.click('.eash-pill:has-text("Admin Master Control")'); 
+  await a.waitForFunction((n) => [...document.querySelectorAll('#ad-file-pick option')].some((o) => o.textContent.includes(n)), 'Ana Old'); await a.selectOption('#ad-file-pick', { label: (await a.$$eval('#ad-file-pick option', (os, n) => os.map((o) => o.textContent).find((t) => t.includes(n)), 'Ana Old')) }); await a.click('.ad-files button:has-text("Open")');
   await a.waitForSelector('#overlay .lsc-card').catch(() => fail("▸ Open's 🏅 Scorecard tab should show the trainee's card"));
   await a.click('#overlay .ad-tabs button:has-text("Answers")');
   await a.click('#overlay .ad-tabs button:has-text("Access")');

@@ -556,6 +556,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 .ag-obj{margin:0 0 18px;font-size:21px;line-height:1.45;font-weight:600;}
 .ag-keys{margin:0;padding-left:22px;display:grid;grid-template-columns:1fr 1fr;column-gap:28px;row-gap:8px;font-size:18px;font-weight:700;line-height:1.3;}
 @media (max-width:900px){ .ag{grid-template-columns:1fr;height:auto;} .ag-keys{grid-template-columns:1fr;} }
+.adm-sc{margin:0 0 18px;} .ad-files h2{margin:0 0 4px;font-size:20px;color:var(--navy);} .ad-files .ad-bar select{min-width:280px;}
 </style>
 <script>
 // Phones: a table wider than the screen scrolls sideways inside its own box instead of pushing the
@@ -598,16 +599,83 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 <link rel="stylesheet" href="/css/cs-player.css?v=2026.11.27i">
 <script src="/js/portal-gate.js?v=2026.10.23-dashboard"></script>
 <script src="/js/cs-decks.js?v=2026.11.27p"></script>
-<script src="/js/cs-practice.js?v=2026.11.27a"></script>
-<script src="/js/lv-practice.js?v=2026.11.27a"></script>
+<script src="/js/cs-practice.js?v=2026.12.03lab"></script>
+<script src="/js/lv-practice.js?v=2026.12.03kc"></script>
 <script src="/js/cs-presenter.js?v=2026.11.27h-gold"></script>
 <script src="/js/cs-videos.js?v=2026.11.27k"></script>
 <script src="/js/cs-scorecard.js?v=2026.11.28-std"></script>
-<script src="/js/cs-course.js?v=2026.11.27p"></script>
-<script src="/js/lsh-scorecard.js?v=2026.11.28-std"></script>
-<script src="/js/cs-scorecard-setup.js?v=2026.11.28-std"></script>
+<script src="/js/cs-course.js?v=2026.12.03nohand"></script>
+<script src="/js/lsh-scorecard.js?v=2026.12.03-eapa"></script>
+<script src="/js/lsh-admin-shell.js?v=2026.12.03a"></script>   <!-- 🛡 Admin in the EA / PA sections -->
+<script src="/js/cs-scorecard-setup.js?v=2026.12.03-cmfeat"></script>
 <script src="/js/ln-desk-cases.js?v=2026.11.12"></script>
-<style>html.lsh-booting #app{visibility:hidden;}</style>
+<style>html.lsh-booting #app{visibility:hidden;}
+/* 🎯 the day's Objectives (the standard in every LSH linear course): the card fills the page, everything centered,
+   bigger and bolder type */
+.obj-wrap > .obj-box > :first-child{margin-top:auto !important;} .obj-wrap > .obj-box > :last-child{margin-bottom:auto !important;}
+.obj-wrap > .obj-box{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;padding:22px 28px !important;}
+.obj-box h2{font-size:clamp(24px, calc(2vw + 8px), 40px) !important;font-weight:900 !important;text-align:center;margin:0 0 18px !important;letter-spacing:.01em;}
+.obj-box .obj-list{width:100%;max-width:1600px;margin:0 auto;column-gap:48px;columns:2 420px;}
+.obj-box .obj-list li{font-size:clamp(17px, calc(1.1vw + 6px), 26px) !important;font-weight:800 !important;line-height:1.45 !important;padding:6px 0 6px 30px !important;color:#1E2340;}
+.obj-box .obj-list li::before{width:13px;height:13px;top:15px;}
+@media (max-width:860px){ .obj-box h2{font-size:23px !important;} .obj-box .obj-list li{font-size:17px !important;} .obj-box .obj-list li::before{top:13px;} }
+
+/* 🎬 the day's videos, opened from the Day card */
+.overlay-card.vid-ov{width:min(1100px, 96vw);max-width:none;}
+.vid-ov .vid-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.vid-ov .vid-panel{min-height:0;}
+.vid-ov .vid-panel .frame-box,.vid-ov .vid-panel .frame{width:100%;}
+.vid-ov .overlay-body{max-height:calc(100vh - 220px);overflow:auto;}
+.vid-ov .vid-panel .frame-box{display:block !important;height:auto !important;container-type:normal !important;}
+.vid-ov .vid-panel .frame{width:100% !important;max-width:100% !important;height:auto !important;aspect-ratio:16/9;margin:0 !important;}
+.vid-ov .vid-panel .frame iframe{width:100%;height:100%;border:0;display:block;}
+.vid-ov .vid-tabs button.on{background:#F2A65E !important;color:#1E2340 !important;border-color:#F2A65E !important;}
+
+/* 📽 a lesson slide, as big as the screen allows (laptops first): on a slide step the page's chrome shrinks (a one-line
+   title, thin padding, a slimmer button bar, no footer line) so the slide takes the room */
+body:has(.stage .slide-frame) .footer-note{display:none;}
+body:has(.stage .slide-frame) main.main-player{padding-top:8px !important;padding-bottom:6px !important;}
+.stage:has(.slide-frame){padding:8px 12px 10px !important;}
+.stage:has(.slide-frame) .stage-title{font-size:clamp(18px, 1.4vw, 26px) !important;font-weight:900 !important;color:#1E2340 !important;background:#fff;border-radius:10px;border-bottom:4px solid #DB8437;padding:5px 16px !important;margin:0 auto 8px !important;max-width:100%;width:fit-content;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none !important;box-shadow:0 4px 14px rgba(0,0,0,.25);}
+.stage:has(.slide-frame) .stage-title::after,.stage:has(.slide-frame) .stage-title::before{display:none !important;}
+.stage:has(.slide-frame) > .stage-title + *{border-top:0 !important;}
+.stage:has(.slide-frame) .corner{display:none;}
+body:has(.stage .slide-frame) .player-bar{padding:6px 12px !important;}
+body:has(.stage .slide-frame) .player-bar .btn{padding-top:7px;padding-bottom:7px;}
+.slide-frame img{image-rendering:auto;}
+
+
+
+/* 🧪 the Practice Lab page and the Day card's foot row */
+.dc-foot-row{display:flex;gap:0;} .dc-foot-row > .dc-foot{flex:1 1 0;min-width:0;white-space:nowrap;font-size:clamp(12px, .95vw, 15px) !important;padding-left:4px !important;padding-right:4px !important;} .dc-foot-row > .dc-foot + .dc-foot{border-left:1px solid rgba(30,35,64,.12);}
+.lab-hub{max-width:1400px;margin:0 auto;padding:6px 4px 20px;}
+.lab-hub h1{color:var(--navy);font-size:clamp(26px, 2vw, 34px);font-weight:900;margin:4px 0 8px;}
+.lab-lead{font-size:16px;font-weight:600;color:#37394A;max-width:90ch;margin:0 0 18px;}
+.lab-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(300px, 1fr));gap:16px;}
+.lab-card{overflow:hidden;display:flex;flex-direction:column;cursor:pointer;padding:0 !important;border-radius:16px;border:1px solid #E1E4EE;background:#fff;box-shadow:0 10px 26px -18px rgba(20,24,48,.5);transition:transform .15s;}
+.lab-card:hover{transform:translateY(-2px);}
+.lab-card-h{background:linear-gradient(135deg, #1E2340 0%, #353C68 100%);color:#fff;padding:12px 16px;min-height:82px;border-bottom:4px solid #B22234;}
+.lab-card:nth-child(3n+2) .lab-card-h{background:linear-gradient(135deg, #DB8437 0%, #B8641F 100%);}
+.lab-card-h .mh-day{color:#F5D7B8 !important;font-family:inherit !important;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.85;}
+.lab-card-h .mh-title{color:#fff !important;font-size:19px;font-weight:900;line-height:1.25;margin-top:4px;}
+.lab-card-b{padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1;}
+.lab-card-b .module-icon{font-size:34px;text-align:center;}
+.lab-desc{font-size:14.5px;font-weight:600;color:#37394A;margin:0;flex:1;}
+.lab-meta{font-size:12.5px;font-weight:800;color:#6A6F82;margin:0;letter-spacing:.02em;}
+.lab-status{font-size:13.5px;font-weight:800;padding:6px 10px;border-radius:8px;background:#F1F3F8;color:#4A5160;}
+.lab-status.st-done{background:#E3F3EA;color:#0E5A3A;} .lab-status.st-inprogress{background:#FFF3E3;color:#8A5410;}
+.lab-open{align-self:stretch;}
+.lab-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 8px;}
+.lab-top .back-link{background:none;border:0;color:var(--navy);font-weight:800;font-size:15px;cursor:pointer;padding:4px 0;}
+.lab-day{font-family:var(--font-mono, ui-monospace, monospace);font-weight:800;color:#B22234;font-size:14px;}
+main.main-lab{max-width:1600px;margin:0 auto;padding:12px 20px 10px;}
+@media (min-width:1000px) and (min-height:480px){
+  #app:has(main.main-lab){height:100vh;min-height:0;display:flex;flex-direction:column;}
+  main.main-lab{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;}
+  main.main-lab > .lab-stage{flex:1;min-height:0;display:flex;flex-direction:column;}
+  main.main-lab > .lab-stage > .stage-body{flex:1;min-height:0;display:flex;flex-direction:column;}
+}
+</style>
 <script>document.documentElement.classList.add("lsh-booting");setTimeout(function(){document.documentElement.classList.remove("lsh-booting");},4000);</script>
 </head>
 <body>
@@ -709,6 +777,7 @@ function goto(view, arg){
   closeOverlay();
   state.view = view;
   if(view === "day") state.dayNum = Number(arg) || state.dayNum;
+  if(view === "lab"){ state.labId = arg || state.labId; if(!moduleById(state.labId)) state.view = "practice"; }
   if((view === "day" || view === "player") && !dayByNum(state.dayNum)) state.view = "dashboard";
   if(state.traineeId) store(TOKEN_KEYS.last, JSON.stringify({view: state.view, dayNum: state.dayNum, step: state.step}));
   render();
@@ -769,7 +838,7 @@ function linkOf(m){ const o = (state.courseLinks || {})[m.id]; return (o && o.li
 const KIND = {
   deck: { icon: "🎞", label: "Slide Deck", chip: "📚 The Slides" },
   slides: { icon: "🎞", label: "Slide Deck", chip: "📚 The Slides" },
-  practice: { icon: "🎯", label: "Practice Session", chip: "🎯 Practice" },
+  practice: { icon: "🎯", label: "Simulation", chip: "🎯 Simulation" },
   video: { icon: "▶", label: "Recorded Session", chip: "🎬 The Video" },
   files: { icon: "📄", label: "Handouts", chip: "📄 The Handouts" },
   questions: { icon: "✍️", label: "Process Questions", chip: "✍️ Your Answers" },
@@ -785,9 +854,16 @@ function modLabel(m){ return m.label || KIND[m.kind].label; }
 const LINKED = (m) => m.kind === "deck" || m.kind === "video";
 const slidesOf = (t) => t.slides ? ` <span>slides ${esc(t.slides)}</span>` : "";
 // A day's steps, as the CM course plays a day: the Training Agenda, each module, then Day complete.
+// 🎬 a day's videos are linked on its Day card, not played as a step
+const IS_VIDEO = (m) => m.kind === "video" || m.kind === "videos";
+// 🧪 a simulation is in the Practice Lab (its own page), not a step; the Knowledge Check stays in the day
+const IS_LAB = (m) => m.kind === "practice" && !/knowledge check/i.test(m.title || "");
+function stepMods(d){ return d.modules.filter((m) => !IS_VIDEO(m) && !IS_LAB(m)); }
+function labMods(d){ return d.modules.filter(IS_LAB); }
+function videoMods(d){ return d.modules.filter(IS_VIDEO); }
 function stepsOf(d){
   return [{ type: "agenda", title: "Training Agenda" }]
-    .concat(d.modules.flatMap((m, j) => {
+    .concat(stepMods(d).flatMap((m, j) => {
       const mm = Object.assign({ day: d.day }, m), deck = m.kind === "slides" ? deckOf(m) : null;
       // a lesson deck is embedded one slide per step: Next moves slide by slide, and Step n of N counts every slide
       if(deck) return deck.slides.map((sl, k) => ({ type: "module", module: mm, n: j + 1, slide: k, last: k === deck.slides.length - 1,
@@ -798,7 +874,7 @@ function stepsOf(d){
 }
 function dayProg(d, rec){ const dp = ((rec || state.trainee) || {}).dayProgress || {}; return dp[d.day] || dp[String(d.day)] || {}; }
 function moduleDone(m, rec){ const p = dayProg(dayByNum(m.day), rec); return !!(p.modules && p.modules[m.id]); }
-function dayCount(d, rec){ return d.modules.filter((m) => moduleDone(Object.assign({ day: d.day }, m), rec)).length; }
+function dayCount(d, rec){ return stepMods(d).filter((m) => moduleDone(Object.assign({ day: d.day }, m), rec)).length; }
 function dayStatus(d, rec){ const p = dayProg(d, rec); return p.done ? "done" : (dayCount(d, rec) || p.step) ? "open" : "new"; }
 function pillFor(st){ return st === "done" ? '<span class="pill pill-done">✓ Completed</span>' : st === "open" ? '<span class="pill pill-open">In progress</span>' : '<span class="pill pill-new">Not started</span>'; }
 // The trainee's place in a day, and what moving on from a step records: a module is complete once they go past it,
@@ -810,7 +886,7 @@ function recordStep(d, from, to){
   if(to > from && steps[from] && steps[from].type === "module" && (steps[from].slide == null || steps[from].last)){ const m = steps[from].module; if((m.kind !== "lab" || LNDesk.stageDone(m.stage)) && (m.kind !== "netsheet" || LNDesk.sheetOk(m.stage))) p.modules[m.id] = true; }
   p.step = to;
   const was = !!p.done;
-  if(steps[to] && steps[to].type === "done" && d.modules.every((m) => p.modules[m.id])) p.done = true;
+  if(steps[to] && steps[to].type === "done" && stepMods(d).every((m) => p.modules[m.id])) p.done = true;
   if(p.done && !was){ p.doneAt = new Date().toISOString(); toast(`Day ${d.day} completed. Nice work!`); }
   dp[d.day] = p;
   state.trainee.lastActive = new Date().toISOString();
@@ -822,6 +898,7 @@ function topbar(){
   const nav = [];
   if(state.isAdmin || state.traineeId){
     nav.push(`<button class="${state.view === "dashboard" ? "active" : ""}" onclick="goto('dashboard')">Dashboard</button>`);
+    nav.push(`<button class="${state.view === "practice" || state.view === "lab" ? "active" : ""}" onclick="goto('practice')">🧪 Practice Lab</button>`);
     if(HAS_DESK()) nav.push(`<button class="${state.view === "desk" ? "active" : ""}" onclick="goto('desk')">🗂 Lien Desk</button>`);
     nav.push(state.isAdmin ? `<button class="${state.view === "scorecards" ? "active" : ""}" onclick="CSScore.openAdmin()">🏅 Scorecards</button>` : `<button class="${state.view === "scorecard" ? "active" : ""}" onclick="goto('scorecard')">🏅 Scorecard</button>`);
     if(state.isAdmin) nav.push(`<button class="${state.view === "admin" ? "active" : ""}" onclick="goto('admin')">🛡 Admin</button>`);
@@ -893,15 +970,27 @@ function dashBanner(){
 // recorded class at the foot), then the stats band (progress, scores and My Score Card) under the cards.
 function openModule(day, id){
   const d = dayByNum(day); if(!d) return;
-  const i = d.modules.findIndex((m) => m.id === id); if(i < 0) return;
-  state.dayNum = day; state.step = i + 1; goto("player");
+  const m = d.modules.find((x) => x.id === id); if(!m) return;
+  if(IS_VIDEO(m)) return openVideos(day, id);
+  if(IS_LAB(m)) return goto("lab", id);
+  const i = stepsOf(d).findIndex((s) => s.type === "module" && s.module.id === id); if(i < 0) return;
+  state.dayNum = day; state.step = i; goto("player");
 }
-function footModule(d){ return d.modules.find((m) => m.kind === "video") || d.modules.find((m) => m.kind === "practice"); }
+function footModule(d){ return d.modules.find((m) => m.kind === "practice"); }
+// 🎬 the day's videos, one at a time in a panel (each still 🔒 until the trainer opens it)
+function openVideos(day, id){
+  const d = dayByNum(day); if(!d) return; const vs = videoMods(d); if(!vs.length) return;
+  const m = vs.find((x) => x.id === id) || vs[0], mm = Object.assign({ day: d.day }, m);
+  const tabs = vs.length > 1 ? `<div class="ad-tabs vid-tabs">${vs.map((x) => `<button type="button" class="${x.id === m.id ? "on" : ""}" onclick="openVideos(${d.day},'${x.id}')">${CSVideos.unlocked(Object.assign({ day: d.day }, x)) ? "🎬" : "🔒"} ${esc(x.label || x.title)}</button>`).join("")}</div>` : "";
+  overlay(`<div class="mh-day">Day ${d.day} · 🎬 Videos</div><div class="mh-title">${esc(m.title)}</div>${tabs}`, `<div class="vid-panel">${moduleBody(mm)}</div>`);
+  const o = document.querySelector("#overlay .overlay-card"); if(o) o.classList.add("vid-ov");
+  if(!state.isAdmin && state.trainee && CSVideos.unlocked(mm)){ const dp = state.trainee.dayProgress, q = Object.assign({}, dp[d.day] || {}); q.modules = Object.assign({}, q.modules || {}, { [m.id]: true }); dp[d.day] = q; saveTrainee(); }
+}
 function dayStatusLine(d, st, sc){
-  if(state.isAdmin) return `<b>${d.modules.length}</b> modules · <b>${d.topics.length}</b> topics`;
+  if(state.isAdmin) return `<b>${stepMods(d).length}</b> modules · <b>${d.topics.length}</b> topics`;
   const x = sc && sc.days.find((y) => y.day === d.day);
   if(x && typeof x.score === "number") return `Day score <b>${x.score}%</b> · ${x.result === "Passed" ? "✓ passed" : x.result === "Needs work" ? `${CSScore.PASS}% to pass` : "in progress"}`;
-  if(st === "open") return `<b>${dayCount(d)}/${d.modules.length}</b> modules done`;
+  if(st === "open") return `<b>${dayCount(d)}/${stepMods(d).length}</b> modules done`;
   if(st === "done") return "✓ Completed";
   return "";
 }
@@ -953,9 +1042,38 @@ function viewDashboard(){
         <button class="module-topics-btn" onclick="showTopics(${d.day})">☰ Topics <span>· ${d.topics.length}</span></button>
         <button class="dc-sc-btn" onclick="${state.isAdmin ? "CSScore.openAdmin()" : "goto('scorecard')"}">🏅 Scorecard</button>
       </div>
-      ${f ? (f.kind === "video" && !CSVideos.unlocked(f) ? `<button class="dc-foot dc-locked" onclick="CSVideos.why()" title="Opens after the discussion, when your trainer unlocks it">🔒 Video</button>` : `<button class="dc-foot" onclick="openModule(${d.day},'${f.id}')">${f.kind === "video" ? "▶ Video" : f.kind === "files" ? "📄 Handouts" : "🧪 Practice"}</button>`) : ""}
+      ${videoMods(d).length || labMods(d).length ? `<div class="dc-foot-row">${videoMods(d).length ? `<button class="dc-foot" onclick="openVideos(${d.day})">🎬 Videos <span>· ${videoMods(d).length}</span></button>` : ""}${labMods(d).length ? `<button class="dc-foot dc-lab" onclick="${labMods(d).length === 1 ? `goto('lab','${labMods(d)[0].id}')` : `goto('practice')`}">🧪 Practice Lab <span>· ${labMods(d).length}</span></button>` : ""}</div>` : ""}
     </article>`;
   }).join("")}</div>` + statsBand(sc);
+}
+/* ---------- 🧪 the Practice Lab (as in EA / PA and CM): every day's simulations, on their own page ---------- */
+function labStatus(m){
+  const p = ((state.progress || {}).practice || {})[m.id];
+  if(state.isAdmin) return { cls: "st-notstarted", icon: "🎯", text: "Trainees work this file at their desk" };
+  if(!p) return { cls: "st-notstarted", icon: "◻", text: "Not started" };
+  return p.best >= 80 ? { cls: "st-done", icon: "✅", text: `Completed · best ${p.best}/100 (${p.runs} run${p.runs === 1 ? "" : "s"})` }
+    : { cls: "st-inprogress", icon: "◐", text: `Best ${p.best}/100 · aim for 80 (${p.runs} run${p.runs === 1 ? "" : "s"})` };
+}
+const labTitle = (m) => String(m.title || "").replace(/^(Simulation|Practice Lab|Practice Session|Practical Simulation)\s*:\s*/i, "") || m.title;
+function viewPracticeLab(){
+  const cards = COURSE.days.flatMap((d) => labMods(d).map((m) => ({ d, m })));
+  return `<section class="lab-hub"><p class="eyebrow">Practice Lab</p><h1>Work the File: Real-World Simulations</h1>
+    <p class="lab-lead">You're the ${esc(COURSE.role || "Specialist")} on John Doe's file. Each simulation hands you the documents as they arrive, then the calls, emails, figures and entries the job asks for. Every day's Practice Lab is open: start any of them at any time, and try again as often as you like.</p>
+    <div class="lab-grid">${cards.map(({ d, m }) => { const s = labStatus(m), sim = (window.CS_PRACTICE || {})[m.sim] || {}, n = (sim.scenarios || []).reduce((a, x) => a + x.steps.length, 0);
+      return `<div class="card lab-card" onclick="goto('lab','${m.id}')">
+        <div class="lab-card-h"><div class="mh-day">Day ${d.day} · Practice Lab</div><div class="mh-title">${esc(labTitle(m))}</div></div>
+        <div class="lab-card-b"><div class="module-icon" aria-hidden="true">${d.icon || "🎯"}</div>
+          <p class="lab-desc">${esc(m.note || sim.intro || "")}</p>
+          <p class="lab-meta">${(sim.scenarios || []).length} scenarios · ${n} steps · John Doe's file</p>
+          <div class="lab-status ${s.cls}"><span>${s.icon}</span> ${esc(s.text)}</div>
+          <button class="btn btn-primary lab-open" onclick="event.stopPropagation(); goto('lab','${m.id}')">${s.cls === "st-notstarted" ? "Open the simulation" : "Open again"} →</button></div></div>`; }).join("") || `<div class="card empty">No simulations yet.</div>`}</div></section>`;
+}
+function viewLab(){
+  const m = moduleById(state.labId), d = dayByNum(m.day) || COURSE.days.find((x) => x.modules.some((y) => y.id === m.id)) || {};
+  return `<div class="lab-top"><button class="back-link" onclick="goto('practice')">← Back to the Practice Lab</button>
+      <span class="lab-day">[ Day ${d.day} Practice Lab ]</span>
+      <button class="btn btn-ghost btn-sm" onclick="goto('day',${d.day})">Return to Day ${d.day}</button></div>
+    <div class="stage stage-module lab-stage"><h2 class="stage-title">${esc(m.title)}</h2><div class="stage-body">${window.CSPractice ? CSPractice.html(m) : ""}</div></div>`;
 }
 function closeOverlay(){ const o = document.getElementById("overlay"); if(o) o.remove(); }
 function overlay(head, body){
@@ -1022,7 +1140,7 @@ function agendaHtml(d){
   const steps = stepsOf(d);
   const first = (m) => steps.findIndex((st) => st.type === "module" && st.module.id === m.id);
   const tag = (m) => /check/i.test(m.title) ? "Assessment" : /simulation/i.test(m.title + " " + (m.label || "")) ? "Simulation" : AGENDA_TAG[m.kind] || "Activity";
-  const rows = d.modules.map((m, k) => {
+  const rows = stepMods(d).map((m, k) => {
     const t = tag(m), assess = t === "Assessment";
     return `<button type="button" class="ag-row" onclick="stepTo(${first(m)})"><span class="ag-n">${String(k + 1).padStart(2, "0")}</span>
       <span class="ag-t">${esc(m.title)}</span><span class="ag-tag${assess ? " ag-tag-a" : ""}">${esc(t)}</span></button>`;
@@ -1055,17 +1173,17 @@ function viewPlayer(){
   } else if(s.type === "module"){
     const m = s.module;
     if(s.slide != null){ state.slideAt = state.slideAt || {}; state.slideAt[m.id] = s.slide; }
-    head = m.title; banner = `Day ${d.day} · Module ${s.n} · ${m.group ? m.group : modLabel(m)}${s.slide != null ? ` · Slide ${s.slide + 1} of ${deckOf(m).slides.length}` : ""}`; chip = m.kind === "video" && m.label ? `▶ ${m.label}` : KIND[m.kind].chip;
+    head = m.title; banner = "";   /* (the step counter and the chip already say where you are) */ chip = m.kind === "video" && m.label ? `▶ ${m.label}` : m.kind === "practice" && /knowledge check/i.test(m.title) ? "✍️ Knowledge Check" : KIND[m.kind].chip;
     body = moduleBody(m);
   } else {
-    const all = d.modules.every((m) => moduleDone(Object.assign({ day: d.day }, m)));
+    const all = stepMods(d).every((m) => moduleDone(Object.assign({ day: d.day }, m)));
     const next = dayByNum(d.day + 1);
     head = "Day Complete"; banner = `Day ${d.day} · ${d.title}`; chip = "🏁 Wrap-up";
     body = `<div class="done-box">
       <div class="done-icon">${state.isAdmin || all ? "🎉" : "🧭"}</div>
       <h2>${state.isAdmin ? "End of the day's steps" : all ? `Day ${d.day} is complete` : "Almost there"}</h2>
       <p>${state.isAdmin ? "Trainees reach this step after every module; their day is recorded as complete here." : all ? "Every module is done and your progress is saved to your account." : "Go through every module first: a module counts as done once you move on from it with Next."}</p>
-      ${d.modules.length > 4 ? `<p class="done-count">${state.isAdmin ? d.modules.length + " modules" : `${dayCount(d)} of ${d.modules.length} modules done`}</p>` : `<ul class="outline">${d.modules.map((m, j) => `<li>${!state.isAdmin && moduleDone(Object.assign({ day: d.day }, m)) ? "✅" : KIND[m.kind].icon} <b>Module ${j + 1}: ${esc(modLabel(m))}</b></li>`).join("")}</ul>`}
+      ${stepMods(d).length > 4 ? `<p class="done-count">${state.isAdmin ? stepMods(d).length + " modules" : `${dayCount(d)} of ${stepMods(d).length} modules done`}</p>` : `<ul class="outline">${stepMods(d).map((m, j) => `<li>${!state.isAdmin && moduleDone(Object.assign({ day: d.day }, m)) ? "✅" : KIND[m.kind].icon} <b>Module ${j + 1}: ${esc(modLabel(m))}</b></li>`).join("")}</ul>`}
       ${d.wrapUp ? `<div class="wrap-box"><h3>${esc(d.wrapUp.h)}</h3><p>${esc(d.wrapUp.p)}</p><ol>${d.wrapUp.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>${d.wrapUp.note ? `<p class="wrap-note">📅 ${esc(d.wrapUp.note)}</p>` : ""}</div>` : ""}
       <div class="done-actions"><button class="btn btn-ghost" onclick="goto('dashboard')">Back to the Dashboard</button>${next ? `<button class="btn btn-primary" onclick="goto('day',${next.day})">Day ${next.day} →</button>` : ""}</div>
     </div>`;
@@ -1075,7 +1193,7 @@ function viewPlayer(){
       <section class="stage stage-${s.type}">
         <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
         <h1 class="stage-title" title="${esc(head)}">${esc(head)}</h1>
-        <div class="stage-banner">${esc(banner)}</div>
+        ${banner ? `<div class="stage-banner">${esc(banner)}</div>` : ""}
         <div class="stage-chiprow"><span class="stage-chip">${esc(chip)}</span>${chipExtra}</div>
         <div class="stage-body">${body}</div>
       </section>
@@ -1330,48 +1448,25 @@ async function saveCourseLinks(){
 // answers, access). Course links sit folded at the bottom.
 function viewAdmin(){
   if(state.admin.rows == null && !state.admin.loading) setTimeout(loadAdmin, 0);
-  const all = state.admin.rows || [], P = state.admin.progress || {};
-  const rows = all.map((r) => ({ r, s: CSScore.compute(r, P[r.id]) }));
-  const f = state.admin.filter || "", q = (state.admin.q || "").toLowerCase(), bt = state.admin.batch || "";
-  const bs = (b) => LSHScorecard.batchShow(b);   // one batch however its ID was typed (b 11-28-26, B281126 → B112826)
-  const batches = [...new Set(all.map((r) => bs(r.batch)).filter(Boolean))].sort();
-  const count = (res) => rows.filter((x) => x.s.result === res).length;
-  const shown = rows.filter((x) => (!f || x.s.result === f) && (!bt || bs(x.r.batch) === bt) && (!q || (x.r.name || x.r.id).toLowerCase().includes(q)));
-  const tile = (res, label) => `<button type="button" class="ad-tile${f === res ? " on" : ""}" onclick="adminFilter('${res}')"><b>${res ? count(res) : rows.length}</b><span>${label}</span></button>`;
-  const cell = (r, x) => { const d = COURSE.days.find((y) => y.day === x.day), st = dayStatus(d, r);
-    return `<td class="ad-day">${typeof x.score === "number" ? `<b class="sc-num ${x.score >= CSScore.PASS ? "sc-ok-t" : "sc-bad-t"}">${x.score}</b>` : `<span class="sc-dash">—</span>`}
-      <small>${st === "done" ? "✓ done" : st === "open" ? `${dayCount(d, r)}/${d.modules.length} steps` : "not started"}</small></td>`; };
-  const next = (s) => { const bad = s.days.find((x) => x.result === "Needs work"); if(bad) return `Day ${bad.day}: ${bad.remark}`;
-    const prog = s.days.find((x) => x.result === "In progress"); if(prog) return `Day ${prog.day}: ${prog.remark}`;
-    const ns = s.days.find((x) => x.result === "Not started"); return s.result === "Ready for certification" ? "Nothing: every day passed." : ns ? `Day ${ns.day}: not started yet.` : "—"; };
-  const body = state.admin.loading && !all.length ? `<tr><td colspan="${COURSE.days.length + 5}">Loading…</td></tr>`
-    : !all.length ? `<tr><td colspan="${COURSE.days.length + 5}">No trainees have opened this course yet. They appear here the first time they open it from the LSH Training Portal.</td></tr>`
-    : !shown.length ? `<tr><td colspan="${COURSE.days.length + 5}">No trainee matches this filter.</td></tr>`
-    : shown.map(({ r, s }) => `<tr class="${r.archived || r.rejected ? "ad-off" : ""}">
-        <td class="ad-name"><b>${esc(r.name || r.id)}</b><small>${esc(bs(r.batch))}${r.lastActive ? ` · active ${esc(new Date(r.lastActive).toLocaleDateString())}` : ""}${r.archived || r.rejected ? " · access removed" : ""}</small></td>
-        ${s.days.map((x) => cell(r, x)).join("")}
-        <td>${typeof s.average === "number" ? `<b class="sc-num ${s.average >= CSScore.PASS ? "sc-ok-t" : "sc-bad-t"}">${s.average}</b>` : `<span class="sc-dash">—</span>`}</td>
-        <td><span class="sc-pill ${{ "Ready for certification": "sc-ok", "Needs work": "sc-bad", "In progress": "sc-mid" }[s.result] || "sc-none"}">${esc(s.result)}</span></td>
-        <td class="ad-next">${esc(next(s))}</td>
-        <td><button class="btn btn-primary btn-sm" onclick="openTrainee('${esc(r.id)}')">▸ Open</button></td></tr>`).join("");
+  const all = state.admin.rows || [];
   const links = COURSE.days.map((d) => { const ms = d.modules.map((m, j) => !LINKED(m) ? "" : `<label class="field"><span>Module ${j + 1} · ${esc(modLabel(m))}: ${esc(m.title)} (blank = ${esc(m.link)})</span><input id="cl-${m.id}" value="${esc(((state.courseLinks || {})[m.id] || {}).link || "")}" placeholder="${m.kind === "video" ? "https://drive.google.com/file/d/…/view" : "https://www.canva.com/design/…/view"}"></label>`).join("");
     return ms ? `<h3 style="margin:14px 0 8px;font-size:16px;color:var(--navy)">Day ${d.day}: ${esc(d.title)}</h3>${ms}` : ""; }).join("");
-  return `<section class="page-hero"><p class="eyebrow">Admin</p><h1>👥 Trainees</h1><p class="lead">Every trainee who has opened this course, access removed or not: each day's score, the result and what to check next. ▸ Open shows one trainee's Scorecard, Lien Desk case, answers and access in one place. <button class="btn btn-primary btn-sm" onclick="CSScore.openAdmin()">🏅 Scorecards →</button></p></section>
-    <section class="card sec" id="sc-admin">
-      <div class="ad-tiles">${tile("", "Trainees")}${tile("Ready for certification", "Ready for certification")}${tile("Needs work", "Needs work")}${tile("In progress", "In progress")}${tile("Not started", "Not started")}</div>
-      <div class="ad-bar"><h2>👥 Trainees</h2>
-        <input class="ad-q" type="search" placeholder="Search a name…" value="${esc(state.admin.q || "")}" oninput="adminSearch(this.value)">
-        <select onchange="adminBatch(this.value)"><option value="">All batches</option>${batches.map((b) => `<option ${b === bt ? "selected" : ""}>${esc(b)}</option>`).join("")}</select>
+  // 🛡 Admin in the EA / PA Training's sections (js/lsh-admin-shell.js): 🏅 Scorecard (Scorecards · Rankings & Progress
+  // Report · Trainees & Actions, under the navy batch banner) and 🛡 Admin Master Control (Trainee files · Videos · Course links)
+  return LSHAdmin.html({
+    files: `<div class="ad-files" id="sc-admin">
+      <p class="sc-note">One trainee's answers${HAS_DESK() ? ", Lien Desk case" : ""} and access, in one place.</p>
+      <div class="ad-bar"><select id="ad-file-pick" aria-label="Trainee">${state.admin.loading && !all.length ? "<option>Loading…</option>" : !all.length ? "<option>No trainees yet</option>" : all.slice().sort((x, y) => (x.name || x.id).localeCompare(y.name || y.id)).map((r) => `<option value="${esc(r.id)}">${esc(r.name || r.id)}${r.batch ? " · " + esc(r.batch) : ""}${r.archived || r.rejected ? " · access removed" : ""}</option>`).join("")}</select>
+        <button class="btn btn-primary btn-sm" ${all.length ? "" : "disabled"} onclick="openTrainee(document.getElementById('ad-file-pick').value)">▸ Open</button>
         <button class="btn btn-ghost btn-sm" onclick="loadAdmin()">↻ Refresh</button></div>
-      <p class="sc-note">A day's score is the average of its graded pieces (practice, Lien Desk case work, process questions); pass mark ${CSScore.PASS}. Green is at or above it, red below.</p>
-      <div class="table-wrap"><table class="admin-table ad-table"><thead><tr><th>Trainee</th>${COURSE.days.map((d) => `<th>Day ${d.day}</th>`).join("")}<th>Average</th><th>Result</th><th>Check next</th><th></th></tr></thead><tbody>${body}</tbody></table></div>
-    </section>
-    ${CSVideos.adminSection()}
-    <details class="card sec ad-links"><summary><b>⚙ Course links</b> · replace a module's deck or video without a deploy</summary>
+      </div>`,
+    videos: CSVideos.adminSection(),
+    links: `<div class="ad-links">
       <p>Paste the Canva <b>view</b> link or the Drive file link. Leave a box blank to use the address in <span class="mono">js/cs-course.js</span>.</p>
       ${links}
       <button class="btn btn-primary" onclick="saveCourseLinks()">Save course links</button>
-    </details>`;
+      </div>`
+  });
 }
 function adminFilter(v){ state.admin.filter = state.admin.filter === v ? "" : v; render(); }
 function adminBatch(v){ state.admin.batch = v; render(); }
@@ -1411,9 +1506,11 @@ function render(){
   else if(state.view === "day" && dayByNum(state.dayNum)) main = viewDay();
   else if(state.view === "player" && dayByNum(state.dayNum)) main = viewPlayer();
   else if(state.view === "desk") main = LNDesk.view();
+  else if(state.view === "practice") main = viewPracticeLab();
+  else if(state.view === "lab" && moduleById(state.labId)) main = viewLab();
   else if(state.view === "scorecard" && !state.isAdmin) main = CSScore.view();
   else { state.view = "dashboard"; main = viewDashboard(); }
-  app.innerHTML = (state.view === "pendingApproval" ? "" : topbar()) + `<main class="${state.view === "desk" ? "main-wide" : state.view === "player" || state.view === "day" ? "main-player" : state.view === "dashboard" ? "main-dash" : ""}">${main}</main>` + footer();
+  app.innerHTML = (state.view === "pendingApproval" ? "" : topbar()) + `<main class="${state.view === "desk" ? "main-wide" : state.view === "player" || state.view === "day" ? "main-player" : state.view === "lab" ? "main-lab" : state.view === "practice" ? "main-dash main-practice" : state.view === "dashboard" ? "main-dash" : ""}">${main}</main>` + footer();
   if(window.CSPresenter) CSPresenter.refresh();
   if(document.querySelector(".ld-sheet")) LNDesk.after();   // the Lien Desk, or a Net Sheet embedded in a day's step
 }

@@ -70,11 +70,6 @@ window.LN_COURSE = {
           link: "https://drive.google.com/file/d/1rmdqifC5m_3c9FYDZkrzsUampVKmUMaY/view" },
         { id: "d1-sim", kind: "practice", sim: "lv1-sim", title: "Practical Simulation", label: "Simulation", note: "Work today's lesson on a case, step by step, scored out of 100." },
         { id: "d1-check", kind: "practice", sim: "lv1-check", title: "Knowledge Check", label: "Knowledge Check", note: "Questions on today's lesson, scored out of 100, with feedback on every answer." },
-        { id: "d1-handouts", kind: "files", title: "Handouts", label: "Handouts",
-          note: "The full deck, to keep and read after the session.",
-          items: [
-            { title: "Medical Lien Balance Verification Training \u00b7 Day 1", link: "/handouts/lv-day1.pdf" }
-          ] }
       ]
     },
     {
@@ -98,7 +93,7 @@ window.LN_COURSE = {
         { h: "Tracking" },
         { h: "Tutorial Video: Lien Balance Verification Request" },
         { h: "LV Guide" },
-        { h: "Practice Session: LV Request Drill" },
+        { h: "Simulation: LV Request Drill" },
         { h: "Recorded Demo" }
       ],
       trainerNotes: {"agenda": ["AM: the deck, then the LV Tutorial Video. PM: the recorded LV demo (45 minutes max), then shadowing."], "d2-lv-demo": ["All trainees must be fully prepared to perform their scheduled demonstrations. A missed demonstration due to unpreparedness counts as a missed performance and is not rescheduled.", "The only valid reason to reschedule is a Training Team factor: lack of time in the session, a scheduling conflict the training team caused, or a technical limitation.", "LV Demo metric, Time Management & Efficiency: the ideal completion time is 45 minutes. Going beyond it is a significant deduction."]},
@@ -127,18 +122,13 @@ window.LN_COURSE = {
               ["Be ready", "A demo missed because you weren't prepared counts as a missed performance and is not rescheduled."]
             ] }
           ] },
-        { id: "d2-practice", kind: "practice", sim: "lv", title: "Practice Session: LV Request Drill", label: "Practice Session",
+        { id: "d2-practice", kind: "practice", sim: "lv", title: "Simulation: LV Request Drill", label: "Simulation",
           note: "Practice the LV request before your recorded demo: the file name, the subject line and the Notes and Tasks entries, checked as you go." },
         { id: "d2-lv-demo", kind: "video", title: "Recorded Demo: Sending a Lien Balance Verification Request", label: "LV Recorded Demo",
           note: "Watch this while you wait for your turn to perform your own LV demo.",
           link: "https://drive.google.com/file/d/1Q55zhsC-Oi2A1kQSo-CoBr3C7DsFmFmv/view" },
         { id: "d2-sim", kind: "practice", sim: "lv2-sim", title: "Practical Simulation", label: "Simulation", note: "Work today's lesson on a case, step by step, scored out of 100." },
         { id: "d2-check", kind: "practice", sim: "lv2-check", title: "Knowledge Check", label: "Knowledge Check", note: "Questions on today's lesson, scored out of 100, with feedback on every answer." },
-        { id: "d2-handouts", kind: "files", title: "Handouts", label: "Handouts",
-          note: "The full deck, to keep and read after the session.",
-          items: [
-            { title: "Medical Lien Balance Verification Training \u00b7 Day 2", link: "/handouts/lv-day2.pdf" }
-          ] }
       ]
     },
     {
@@ -163,11 +153,6 @@ window.LN_COURSE = {
         { id: "d3-deck", kind: "slides", deck: "lv-day3", title: "Medical Lien Balance Verification Training \u00b7 Day 3", slides: 48 },
         { id: "d3-sim", kind: "practice", sim: "lv3-sim", title: "Practical Simulation", label: "Simulation", note: "Work today's lesson on a case, step by step, scored out of 100." },
         { id: "d3-check", kind: "practice", sim: "lv3-check", title: "Knowledge Check", label: "Knowledge Check", note: "Questions on today's lesson, scored out of 100, with feedback on every answer." },
-        { id: "d3-handouts", kind: "files", title: "Handouts", label: "Handouts",
-          note: "The full deck, to keep and read after the session.",
-          items: [
-            { title: "Medical Lien Balance Verification Training \u00b7 Day 3", link: "/handouts/lv-day3.pdf" }
-          ] }
       ]
     }
   ]
