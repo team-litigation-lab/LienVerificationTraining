@@ -14,7 +14,7 @@ const U = (src) => E(new URL(src, location.href).href);   // the presenter windo
 
 const CSS = `
 *{box-sizing:border-box;} html,body{margin:0;height:100%;}
-body{font-family:Inter,system-ui,sans-serif;background:linear-gradient(135deg,#1E2340 0%,#2B3158 60%,#353C68 100%);color:#fff;display:flex;flex-direction:column;}
+body{font-family:'League Spartan','Plus Jakarta Sans',system-ui,sans-serif;font-weight:700;background:linear-gradient(135deg,#1E2340 0%,#2B3158 60%,#353C68 100%);color:#fff;display:flex;flex-direction:column;}
 header{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:3px solid #DB8437;background:#1A1F38;}
 header b{font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:#F5C99A;}
 header .where{flex:1;min-width:0;font-size:14px;font-weight:600;color:#D9DCEA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -28,10 +28,10 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.55fr) min
 .next{height:30%;min-height:120px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:12px;overflow:hidden;opacity:.92;}
 .next img{max-width:100%;max-height:100%;object-fit:contain;}
 .next.end{background:rgba(255,255,255,.08);color:#C9CCDD;font-weight:700;}
-.notes{flex:1;min-height:0;overflow:auto;background:#FFFDF8;color:#141A2E;border-radius:14px;padding:18px 22px;font-size:20px;line-height:1.6;border:1px solid rgba(240,192,138,.6);}
+.notes{flex:1;min-height:0;overflow:auto;background:#FFFDF8;color:#141A2E;border-radius:14px;padding:18px 22px;font-size:22px;font-weight:700;line-height:1.5;border:1px solid rgba(240,192,138,.6);}
 .notes h2{margin:0 0 8px;font-size:22px;text-align:center;color:#1E2340;}
-.notes .t{font-size:16px;font-weight:700;color:#8A4A12;text-align:center;margin:0 0 12px;}
-.notes ul{margin:8px 0 0;padding-left:22px;font-size:17px;}
+.notes .t{font-size:19px;font-weight:800;color:#8A4A12;text-align:center;margin:0 0 12px;}
+.notes ul{margin:8px 0 0;padding-left:24px;font-size:21px;font-weight:700;} .notes li{margin:0 0 8px;}
 .notes .empty{color:#5A6078;font-style:italic;text-align:center;}
 footer{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 18px;background:#1A1F38;border-top:1px solid rgba(255,255,255,.12);}
 footer button{font:inherit;font-weight:800;font-size:16px;border-radius:999px;padding:10px 26px;cursor:pointer;border:1.5px solid rgba(240,192,138,.75);background:rgba(219,132,55,.18);color:#fff;}
@@ -71,12 +71,14 @@ function body(){
       };
     }
   }
-  const head = s.type === "agenda" ? "Training Agenda" : s.type === "done" ? "Day Complete" : s.module.title;
-  const note = s.type === "module" && s.module.note ? s.module.note : s.type === "agenda" ? d.objectives.join("; ") + "." : "";
+  const head = s.type === "agenda" ? "Training Agenda" : s.type === "done" ? "Day Complete" : s.type === "kb" ? "Knowledge Base" : s.module ? s.module.title : s.title;
+  const note = s.type === "module" && s.module.note ? s.module.note : "";
+  // the agenda's objectives, one per line (not run together)
+  const list = s.type === "agenda" ? `<ul>${d.objectives.map((o) => `<li>${E(o)}</li>`).join("")}</ul>` : "";
   return {
     where: place,
     main: `<div class="step"><h1>${E(head)}</h1>${s.type === "module" ? `<p>${E(window.modLabel(s.module))}</p>` : ""}</div>`,
-    side: `<div class="lbl">Notes</div><div class="notes"><p class="t">${E(head)}</p>${note ? `<div>${E(note)}</div>` : tl.length ? "" : `<p class="empty">No notes for this step.</p>`}${extra}</div>`,
+    side: `<div class="lbl">Notes</div><div class="notes"><p class="t">${E(head)}</p>${list}${note ? `<div>${E(note)}</div>` : tl.length || list ? "" : `<p class="empty">No notes for this step.</p>`}${extra}</div>`,
     count: `Step ${i + 1} / ${steps.length}`
   };
 }
@@ -92,7 +94,7 @@ function refresh(){
   if(!bound || !doc.getElementById("pv-main")){
     bound = true;
     doc.open();
-    doc.write(`<!doctype html><html><head><meta charset="utf-8"><title>🖥 Presenter view · ${E(window.LN_COURSE.track || "Closing Specialist Track")}</title><style>${CSS}</style></head><body>
+    doc.write(`<!doctype html><html><head><meta charset="utf-8"><title>🖥 Presenter view · ${E(window.LN_COURSE.track || "Closing Specialist Track")}</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700;800&display=swap" rel="stylesheet"><style>${CSS}</style></head><body>
       <header><b>🖥 Presenter view</b><span class="where" id="pv-where"></span><span class="pill clock" id="pv-clock">⏱ 00:00:00</span><button class="pill" id="pv-reset" style="cursor:pointer">Reset timer</button></header>
       <main><section class="now" id="pv-main"></section><section class="side" id="pv-side"></section></main>
       <footer><button id="pv-prev">‹ Previous</button><span class="count" id="pv-count"></span><button class="go" id="pv-next">Next ›</button></footer></body></html>`);
