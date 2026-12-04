@@ -1279,7 +1279,7 @@ function startActivity(id, step){ state.labFrom = { day: state.dayNum, step }; g
 function backToSlide(){ const f = state.labFrom; state.labFrom = null; if(f && dayByNum(f.day)){ state.dayNum = f.day; state.step = f.step; return goto("player"); } goto("practice"); }
 function viewLab(){
   const m = moduleById(state.labId), d = dayByNum(m.day) || COURSE.days.find((x) => x.modules.some((y) => y.id === m.id)) || {};
-  return `<div class="lab-top">${state.labFrom ? `<button class="back-link" onclick="backToSlide()">← Back to the slide</button>` : `<button class="back-link" onclick="goto('practice')">← Back to the Practice Lab</button>`}
+  return `<div class="lab-top">${state.labFrom ? `<button class="back-link" onclick="backToSlide()">← Back to the lesson</button>` : `<button class="back-link" onclick="goto('practice')">← Back to the Practice Lab</button>`}
       <span class="lab-day">[ Day ${d.day} Practice Lab ]</span>
       <button class="btn btn-ghost btn-sm" onclick="goto('day',${d.day})">Return to Day ${d.day}</button></div>
     <div class="stage stage-module lab-stage"><h2 class="stage-title">${esc(m.title)}</h2><div class="stage-body">${window.CSPractice ? CSPractice.html(m) : ""}</div></div>`;
@@ -1423,7 +1423,7 @@ function viewPlayer(){
         <button class="btn btn-ghost pb-full" onclick="stageFullScreen()">⛶ Full screen</button>
         <button class="btn btn-ghost pb-pres" onclick="openPresenter()">🖥 Presenter view</button>
         ${s.type === "kb" ? `<a class="btn btn-orange kb-btn" href="${KB_URL}" target="_blank" rel="noopener">📚 Knowledge Base ↗</a>` : ""}
-        ${s.type === "activity" && i < steps.length - 1 ? `<button class="btn btn-primary next-btn" onclick="stepTo(${i + 1});goto('practice')">🧪 Practice Lab →</button>` : i < steps.length - 1 ? `<button class="btn btn-primary next-btn" onclick="stepTo(${i + 1})">Next →</button>` : (kcDone(d) || (s.type === "module" && IS_KC(s.module)) ? `<button class="btn btn-primary next-btn" onclick="endModule()">🏁 END of Module</button>` : `<button class="btn btn-primary next-btn" onclick="endModule()">✍️ Knowledge Check first →</button>`)}
+        ${s.type === "activity" && i < steps.length - 1 ? `<button class="btn btn-primary next-btn" onclick="stepTo(${i + 1});startActivity('${s.module.id}',${i + 1})">🧪 Practice Lab →</button>` : i < steps.length - 1 ? `<button class="btn btn-primary next-btn" onclick="stepTo(${i + 1})">Next →</button>` : (kcDone(d) || (s.type === "module" && IS_KC(s.module)) ? `<button class="btn btn-primary next-btn" onclick="endModule()">🏁 END of Module</button>` : `<button class="btn btn-primary next-btn" onclick="endModule()">✍️ Knowledge Check first →</button>`)}
       </div>
     </div>
   </div>`;
