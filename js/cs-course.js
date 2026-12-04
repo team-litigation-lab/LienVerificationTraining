@@ -116,10 +116,10 @@ window.LN_COURSE = {
             { h: "Report format, Notes tab", preLabel: "Notes tab template", pre: "Sent filename w/o va's name. Saved in Meds and Docs tab. Thank you. (va's first name)",
               p: "Highlight the filename, right-click and paste the internal link." },
             { h: "Report format, Tasks tab", preLabel: "Tasks tab template", pre: "mm/dd/yyyy Sent LV request to lien holder (medical provider). Saved in Meds and Docs tab. Thank you. (va's first name)" },
-            { h: "The demo", rows: [
-              ["Time limit", "45 minutes. Going beyond it is a significant deduction under Time Management & Efficiency."],
-              ["Graded on", "Drafting, naming, dispatch and the Notes/Tasks templates"],
-              ["Be ready", "A demo missed because you weren't prepared counts as a missed performance and is not rescheduled."]
+            { h: "🧪 Your Practice Lab activity", rows: [
+              ["The activity", "LV Request Drill: real requests on John Doe's file, in the 🧪 Practice Lab"],
+              ["How", "Apply this guide yourself: nothing is filled in for you"],
+              ["Graded", "Automatically, out of 100. Your best score lands on your 🏅 Scorecard"]
             ] }
           ] },
         { id: "d2-practice", kind: "practice", sim: "lv", title: "Simulation: LV Request Drill", label: "Simulation",

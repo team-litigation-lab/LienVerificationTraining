@@ -555,8 +555,30 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 .ag-focus h4{margin:4px 0 8px;font-size:15px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#A4501A;}
 .ag-obj{margin:0 0 18px;font-size:21px;line-height:1.45;font-weight:600;}
 .ag-keys{margin:0;padding-left:22px;display:grid;grid-template-columns:1fr 1fr;column-gap:28px;row-gap:8px;font-size:18px;font-weight:700;line-height:1.3;}
+/* 🔠 the Training Agenda, bigger (the one-screen fitter shrinks it only where a screen runs out of room) */
+.ag h3{font-size:21px;margin-bottom:18px;}
+.ag-list{gap:14px;}
+.ag-row{padding:20px 22px !important;gap:20px;}
+.ag-n{font-size:34px;min-width:50px;}
+.ag-t{font-size:25px;}
+.ag-tag{font-size:15px;padding:9px 20px;}
+.ag-focus{padding:26px 32px;}
+.ag-focus-line{font-size:28px;margin-bottom:20px;padding-bottom:20px;}
+.ag-sq{width:18px;height:18px;}
+.ag-focus h4{font-size:18px;margin:8px 0 10px;}
+.ag-obj{font-size:26px;margin-bottom:24px;}
+.ag-keys{font-size:23px;row-gap:12px;column-gap:36px;}
 @media (max-width:900px){ .ag{grid-template-columns:1fr;height:auto;} .ag-keys{grid-template-columns:1fr;} }
 .adm-sc{margin:0 0 18px;} .ad-files h2{margin:0 0 4px;font-size:20px;color:var(--navy);} .ad-files .ad-bar select{min-width:280px;}
+.sa-hint{margin:14px 0 0;font-size:16px;color:#475569;}
+.kb-btn{text-decoration:none;}
+.sa-link{display:flex;align-items:center;justify-content:center;height:100%;min-height:320px;}
+.sa-card{background:#fff;color:#1A2238;border-radius:16px;border-top:4px solid #E8B84B;box-shadow:0 18px 40px -24px rgba(0,0,0,.6);padding:40px 56px;text-align:center;max-width:820px;width:100%;}
+.sa-eye{margin:0 0 10px;font-size:16px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#A4501A;}
+.sa-card h3{margin:0 0 12px;font-size:36px;line-height:1.2;color:#1A2238;font-family:'League Spartan','Plus Jakarta Sans',sans-serif;font-weight:800;}
+.sa-line{margin:0 0 24px;font-size:20px;font-weight:600;color:#334155;}
+.sa-go{font-size:20px !important;padding:14px 30px !important;}
+.sa-card .sa-status{margin:16px 0 0;font-size:16px;font-weight:700;color:#475569;}
 </style>
 <script>
 // Phones: a table wider than the screen scrolls sideways inside its own box instead of pushing the
@@ -602,10 +624,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 <script src="/js/cs-decks.js?v=2026.11.27p"></script>
 <script src="/js/cs-practice.js?v=2026.12.04sa"></script>
 <script src="/js/lv-practice.js?v=2026.12.03kc"></script>
-<script src="/js/cs-presenter.js?v=2026.11.27h-gold"></script>
+<script src="/js/cs-presenter.js?v=2026.12.04ls"></script>
 <script src="/js/cs-videos.js?v=2026.11.27k"></script>
 <script src="/js/cs-scorecard.js?v=2026.11.28-std"></script>
-<script src="/js/cs-course.js?v=2026.12.03nohand"></script>
+<script src="/js/cs-course.js?v=2026.12.04lab2"></script>
 <script src="/js/lsh-scorecard.js?v=2026.12.03-eapa"></script>
 <script src="/js/lsh-admin-shell.js?v=2026.12.03a"></script>   <!-- 🛡 Admin in the EA / PA sections -->
 <script src="/js/cs-scorecard-setup.js?v=2026.12.03-cmfeat"></script>
@@ -691,11 +713,17 @@ main.main-lab{max-width:1600px;margin:0 auto;padding:12px 20px 10px;}
 <script>
 // 📘 One screen: the Guide's type steps down until every box fits its stage (desktop only).
 (function(){
+  // 🔠 the Guide as big as the screen allows (up to 1.6×, down to 0.62× when it's long), then centred in the space left
   function fitGuide(g){
-    g.style.setProperty("--gk", "1");
+    g.style.setProperty("--gk", "1"); g.style.removeProperty("padding-top");
     if(innerWidth < 1000 || innerHeight < 480) return;
-    var k = 1;
-    while((g.scrollHeight > g.clientHeight + 1 || g.scrollWidth > g.clientWidth + 1) && k > 0.62){ k = Math.round((k - 0.03) * 100) / 100; g.style.setProperty("--gk", String(k)); }
+    var k = 1.6, over = function(){ return g.scrollHeight > g.clientHeight + 1 || g.scrollWidth > g.clientWidth + 1; };
+    g.style.setProperty("--gk", String(k));
+    while(over() && k > 0.62){ k = Math.round((k - 0.04) * 100) / 100; g.style.setProperty("--gk", String(k)); }
+    var r = g.getBoundingClientRect(), b = r.top;
+    [].forEach.call(g.querySelectorAll(".guide-sec"), function(x){ b = Math.max(b, x.getBoundingClientRect().bottom); });
+    var free = r.bottom - b - 12;
+    if(free > 16) g.style.setProperty("padding-top", Math.floor(free / 2) + "px", "important");
   }
   var q = false;
   function all(){ q = false; document.querySelectorAll(".guide").forEach(function(g){ if(!g.dataset.fitW || g.dataset.fitW !== innerWidth + "x" + innerHeight || !g.dataset.fitDone){ g.dataset.fitW = innerWidth + "x" + innerHeight; g.dataset.fitDone = "1"; fitGuide(g); } }); }
@@ -744,14 +772,14 @@ main.main-lab{max-width:1600px;margin:0 auto;padding:12px 20px 10px;}
 }
 </style>
 <script>
-// 📐 One screen for whole pages too (the Practice Lab, the Lien Desk): their content is drawn smaller, down to 70%, until the page stops scrolling.
+// 📐 One screen for whole pages too (the Practice Lab, the Lien Desk): their content is drawn smaller, down to 90% (readable on a laptop), until the page stops scrolling.
 (function(){
   function fitMain(){
     var m = document.querySelector("main.main-practice, main.main-wide"); if(!m) return;
     var kids = [].slice.call(m.children); kids.forEach(function(c){ c.style.zoom = ""; });
     if(innerWidth < 1000 || innerHeight < 480) return;
     var de = document.documentElement, z = 1;
-    while(de.scrollHeight - innerHeight > 1 && z > 0.62){ z = Math.round((z - 0.03) * 100) / 100; kids.forEach(function(c){ c.style.zoom = String(z); }); }
+    while(de.scrollHeight - innerHeight > 1 && z > 0.9){ z = Math.round((z - 0.03) * 100) / 100; kids.forEach(function(c){ c.style.zoom = String(z); }); }
   }
   var q = false, key = "";
   function soon(){ if(!q){ q = true; requestAnimationFrame(function(){ q = false; var m = document.querySelector("main.main-practice, main.main-wide"); var k = m ? innerWidth + "x" + innerHeight + ":" + m.innerHTML.length : ""; if(k && k !== key){ key = k; fitMain(); } }); } }
@@ -777,6 +805,17 @@ main.main-lab{max-width:1600px;margin:0 auto;padding:12px 20px 10px;}
 @media (max-width:999px){ .lab-tools{grid-template-columns:1fr 1fr;} }
 </style>
 <script>document.documentElement.classList.add("lsh-booting");setTimeout(function(){document.documentElement.classList.remove("lsh-booting");},4000);</script>
+<style>
+/* 💻 readable on a laptop: the Practice Lab page, the Skill Activity and Knowledge Base cards, in bigger, bolder type */
+.lab-lead{font-size:18px !important;font-weight:600;}
+.lab-card-h .mh-title{font-size:20px !important;font-weight:800;}
+.lab-desc{font-size:16.5px !important;font-weight:600;line-height:1.45;-webkit-line-clamp:4 !important;}
+.lab-meta{font-size:14.5px !important;} .lab-status{font-size:15px !important;}
+.lab-open{font-size:16px !important;font-weight:800 !important;}
+.lab-tool b{font-size:17px;} .lab-tool small{font-size:14px;} .lab-tool .lt-go{font-size:14px;}
+.sa-line{font-size:22px;} .sa-hint{font-size:19px !important;font-weight:600;color:#334155 !important;}
+.player-bar .kb-btn{font-weight:800;}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -970,11 +1009,13 @@ function stepsOf(d){
         title: `Module ${j + 1} · Slide ${k + 1} of ${deck.slides.length} · ${sl.title}` }));
       return [{ type: "module", module: mm, n: j + 1, title: `Module ${j + 1} · ${modLabel(m)}` }];
     }))
-    // 🎯 the day's Skill Activities (its simulations), as CM's decks have them: a slide after the lessons, before the Knowledge Check
-    .reduce((acc, s, i, arr) => { const labs = labMods(d).map((m, k) => ({ type: "activity", module: Object.assign({ day: d.day }, m), k, title: `Skill Activity ${k + 1} · ${labTitle(m)}` }));
-      if(s.type === "module" && IS_KC(s.module) && !acc.placed){ acc.placed = true; acc.out.push(...labs); }
-      acc.out.push(s); if(i === arr.length - 1 && !acc.placed) acc.out.push(...labs); return acc; }, { out: [], placed: false }).out;
+    // 🎯 the day's Skill Activities (its simulations), after the lessons and the Knowledge Check: each one's Next opens the 🧪 Practice Lab
+    .concat(labMods(d).map((m, k) => ({ type: "activity", module: Object.assign({ day: d.day }, m), k, title: `Skill Activity ${k + 1} · ${actTitle(m)}` })))
+    // 📚 then the Knowledge Base (its button opens it), and END of Module
+    .concat([{ type: "kb", title: "Knowledge Base" }]);
 }
+// 📚 the LSH Knowledge Base, opened through the Training Portal's sign-in (as the Foundational Training opens it)
+const KB_URL = "https://cm-training-activity.pages.dev/api/launch?tool=kb";
 // ✍️ The day's Knowledge Check: it is linked from the last step and must be finished before the module can end.
 const IS_KC = (m) => m.kind === "practice" && /knowledge check/i.test(m.title || "");
 function kcOf(d){ return stepMods(d).find(IS_KC); }
@@ -1188,7 +1229,21 @@ function viewPracticeLab(){
           <button class="btn btn-primary lab-open" onclick="event.stopPropagation(); goto('lab','${m.id}')">${s.cls === "st-notstarted" ? "Open the simulation" : "Open again"} →</button></div></div>`; }).join("") || `<div class="card empty">No simulations yet.</div>`}</div></section>`;
 }
 // 🎯 A Skill Activity slide (the CM deck's layout): the task sequence, the case documents, where the work is done, ▶ Start.
+// 🎯 A Skill Activity in the deck is a link card to the 🧪 Practice Lab tab, where the activity itself is done (as in CM)
+// a Skill Activity's name: the hands-on job's, where the activity is a job in the Lien Desk
+function actTitle(m){ return typeof JOB === "function" && JOB(m) ? CSJobs.brief(m).title : labTitle(m); }
+function activityLinkHtml(m, d){
+  const jb = typeof JOB === "function" && JOB(m) ? CSJobs.brief(m) : null, st = labStatus(m);
+  return `<div class="sa-link"><div class="sa-card">
+    <p class="sa-eye">🎯 Skill Activity · Day ${d.day}</p>
+    <h3>${esc(jb ? jb.title : labTitle(m))}</h3>
+    <p class="sa-line">${jb ? `Hands-on in the Lien Desk: ${jb.steps.length} steps, graded automatically from your work` : "A real-world simulation, graded automatically"}</p>
+    <p class="sa-hint">Press <b>🧪 Practice Lab →</b> below to start it.</p>
+    <p class="sa-status">${st.icon} ${esc(st.text)}</p>
+  </div></div>`;
+}
 function activityHtml(m, d, i){
+  return activityLinkHtml(m, d);
   const b = window.CSPractice && CSPractice.brief(m); if(!b) return "";
   const st = labStatus(m);
   return `<div class="ag sa">
@@ -1306,7 +1361,14 @@ function viewPlayer(){
     body = agendaHtml(d);
     chipExtra = "";
   } else if(s.type === "activity"){
-    const m = s.module; head = `Skill Activity: ${labTitle(m)}`; chip = "🎯 Skill Activity"; body = activityHtml(m, d, i);
+    const m = s.module; head = `Skill Activity: ${actTitle(m)}`; chip = "🎯 Skill Activity"; body = activityHtml(m, d, i);
+  } else if(s.type === "kb"){
+    head = "Knowledge Base"; chip = "📚 Knowledge Base";
+    body = `<div class="sa-link"><div class="sa-card kb-card">
+      <p class="sa-eye">📚 Knowledge Base · Day ${d.day}</p>
+      <h3>Look it up in the LSH Knowledge Base</h3>
+      <p class="sa-line">The day's procedures, templates and reference documents, and anything else the team knows. Press <b>📚 Knowledge Base ↗</b> below to open it in a new tab, then <b>🏁 END of Module</b>.</p>
+    </div></div>`;
   } else if(s.type === "module"){
     const m = s.module;
     if(s.slide != null){ state.slideAt = state.slideAt || {}; state.slideAt[m.id] = s.slide; }
@@ -1327,7 +1389,7 @@ function viewPlayer(){
   }
   return `<div class="player">
     <div class="player-main">
-      <section class="stage stage-${s.type === "activity" ? "module stage-activity" : s.type}">
+      <section class="stage stage-${s.type === "activity" ? "module stage-activity" : s.type === "kb" ? "module stage-kb" : s.type}">
         <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
         <h1 class="stage-title" title="${esc(head)}">${esc(head)}</h1>
         ${banner ? `<div class="stage-banner">${esc(banner)}</div>` : ""}
@@ -1341,7 +1403,8 @@ function viewPlayer(){
         <span class="mono step-count">Step ${i + 1} of ${steps.length}</span>
         <button class="btn btn-ghost pb-full" onclick="stageFullScreen()">⛶ Full screen</button>
         <button class="btn btn-ghost pb-pres" onclick="openPresenter()">🖥 Presenter view</button>
-        ${i < steps.length - 1 ? `<button class="btn btn-primary next-btn" onclick="stepTo(${i + 1})">Next →</button>` : (kcDone(d) || (s.type === "module" && IS_KC(s.module)) ? `<button class="btn btn-primary next-btn" onclick="endModule()">🏁 END of Module</button>` : `<button class="btn btn-primary next-btn" onclick="endModule()">✍️ Knowledge Check first →</button>`)}
+        ${s.type === "kb" ? `<a class="btn btn-orange kb-btn" href="${KB_URL}" target="_blank" rel="noopener">📚 Knowledge Base ↗</a>` : ""}
+        ${s.type === "activity" && i < steps.length - 1 ? `<button class="btn btn-primary next-btn" onclick="stepTo(${i + 1});goto('practice')">🧪 Practice Lab →</button>` : i < steps.length - 1 ? `<button class="btn btn-primary next-btn" onclick="stepTo(${i + 1})">Next →</button>` : (kcDone(d) || (s.type === "module" && IS_KC(s.module)) ? `<button class="btn btn-primary next-btn" onclick="endModule()">🏁 END of Module</button>` : `<button class="btn btn-primary next-btn" onclick="endModule()">✍️ Knowledge Check first →</button>`)}
       </div>
     </div>
   </div>`;
