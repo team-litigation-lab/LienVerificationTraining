@@ -75,7 +75,7 @@ const T = (id, name, batch, extra) => Object.assign({ id, name, firstName: name.
   if (!(await a.locator('#lsc-scores td.lsc-name', { hasText: 'Hal Late' }).count())) fail('Hal Late should be drawn on 🏅 Scores with no ↻ Refresh');
   await t.evaluate(async (prac) => { state.progress.practice = Object.assign({}, state.progress.practice, { [prac.id]: { best: 88, last: 88, runs: 1 } }); await kvSet('progress:' + state.traineeId, state.progress); }, prac);
   await a.evaluate(() => LSHScorecard.reload());
-  const cell = await a.evaluate((n) => { const hs = [...document.querySelectorAll('#lsc-scores thead th')].map((x) => x.textContent.trim()), i = hs.indexOf(`Day ${n} %`);
+  const cell = await a.evaluate((n) => { const hs = [...document.querySelectorAll('#lsc-scores thead tr.lsc-head th')].map((x) => x.textContent.trim()), i = hs.indexOf(`Day ${n} %`);
     const tr = [...document.querySelectorAll('#lsc-scores tbody tr')].find((x) => /Hal Late/.test(x.cells[0].textContent)); return tr && i >= 0 ? tr.cells[i].textContent.trim() : null; }, prac.day);
   if (cell !== '88%') fail(`Hal Late's practice score should reach their Day ${prac.day} cell without a ↻ Refresh: "${cell}"`);
   // and their own 🏅 Scorecard
