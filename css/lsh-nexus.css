@@ -1,0 +1,37 @@
+/* LSH Nexus design tokens (visual layer only; loaded last). No routes, ids, handlers or storage are touched.
+   Navy #1A2238 / #1E2742, slate #253052 / #2B3654, gold #E8B84B → #D49A2A, LSH burnt orange #D97724,
+   canvas #F4F6F9, white cards; Plus Jakarta Sans for the UI and reading, Merriweather for hero titles. */
+:root{
+  --navy:#1A2238; --navy-deep:#1A2238; --navy-soft:#253052;
+  --orange:#D97724; --orange-deep:#B45309;
+  --btn-gold:linear-gradient(135deg, #E8B84B 0%, #D49A2A 100%);
+  --btn-gold-hover:linear-gradient(135deg, #EFC664 0%, #DCA536 100%);
+  --btn-gold-ink:#1A2238; --btn-gold-glow:rgba(232,184,75,.45);
+  --bg:#F4F6F9; --paper:#FFFFFF; --ink:#1E293B; --ink-soft:#334155; --line:#E2E8F0;
+  --font-ui:'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  --g-navy:linear-gradient(135deg, #1A2238 0%, #1E2742 60%, #253052 100%);
+}
+body{font-family:var(--font-ui);background:#F4F6F9;color:#1E293B;}
+body, input, textarea, select, button{font-family:var(--font-ui);}
+.topbar{background-color:#1A2238 !important;}
+.dash-top h1, .px-kc-hero h2, .lab-hub h1{font-family:Merriweather, Georgia, serif !important;font-weight:700 !important;}
+.eyebrow{color:#B45309;letter-spacing:.08em;font-weight:700;}
+.pill, .stage-chip{border-radius:9999px;}
+.card{border-radius:12px;}
+html body.lsh-logo-in-hero .topbar .brand > img.brand-mark{display:block !important;}
+.dc-cm .dc-status, .dc-cm .dc-status b{color:#1A2238 !important;}
+/* the top bar never overlaps: the track title gives way to the nav */
+@media (min-width:1000px){
+  .topbar .brand{min-width:0;flex:1 1 auto;overflow:hidden;}
+  .topbar .brand-text{min-width:0;overflow:hidden;}
+  .topbar .brand-text b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .topbar .nav{flex:none;}
+}
+/* the nav always stays clickable above a long track name */
+.topbar .nav{position:relative;z-index:3;}
+.topbar .brand{overflow:hidden;min-width:0;}
+
+/* 📖 lesson content in League Spartan (the steps, the Guide, the agenda, process questions, Knowledge Checks, simulations) */
+.stage, .stage-body, .stage-body *:not(.mono):not(code):not(pre):not(input):not(textarea), .stage-title{font-family:'League Spartan', 'Plus Jakarta Sans', Inter, sans-serif !important;}
+.px-box, .px-box *:not(.mono):not(input), .px-kcsheet *:not(.mono){font-family:'League Spartan', 'Plus Jakarta Sans', Inter, sans-serif !important;}
+.px-kc-hero h2, .cp-hero h1, .cp-card h2{font-family:Merriweather, Georgia, serif !important;}

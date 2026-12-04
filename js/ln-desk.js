@@ -568,23 +568,50 @@ function vSheet(c, w){
   const out = (k) => `<output data-o="${k}">${money(o[k])}</output>`;
   const res = (stage) => { const r = UI.checks[stage]; return r ? `<div class="ld-check"><b>${r.every((i) => i.ok) ? "✓ Your sheet ties out" : `${r.filter((i) => i.ok).length} of ${r.length} tie out`}</b><ul>${r.map((i) => `<li class="${i.ok ? "ok" : "miss"}">${i.ok ? "✓" : "✗"} ${E(i.what)}: ${i.ok ? money(i.want) : i.missing ? `no row for it (put the name in the Provider / Entity column)` : `${money(i.got)}, the file says ${money(i.want)}`}${i.ok ? "" : ` <small>${E(i.why)}</small>`}</li>`).join("")}</ul></div>` : (w.checks[stage] ? `<p class="ld-muted">Last check (${stage}): ${w.checks[stage].passed}/${w.checks[stage].total}</p>` : ""); };
   const med = Array.from({ length: MED_ROWS() }, (_, j) => j + 1), non = Array.from({ length: NON_ROWS }, (_, j) => j + 1);
-  return `<div class="ld-card ld-sheet">
-    <div class="ld-row"><h2 style="margin:0;flex:1">NET SETTLEMENT CALCULATIONS · ${E(clientLF(c))}</h2><button class="btn btn-sm btn-navy" onclick="LNDesk.check('initial')">✓ Check initial sheet (Day ${deskDay("day2")})</button><button class="btn btn-sm btn-primary" onclick="LNDesk.check('final')">✓ Check final sheet (Day ${deskDay("day3")})</button></div>
+  // 📊 Laid out like Google Sheets: a menu bar, a formula bar, lettered columns, numbered rows and a tab per sheet.
+  // Each row is a list of cells [html, span, class]; a cell's address (A1…) follows from the spans.
+  const L = (t) => `<span class="gs-lbl">${t}</span>`, H = (t) => [L(t), 1, "gs-h"];
+  const grid = (cols, rows) => `<table class="gs-grid"><colgroup><col class="gs-rn">${cols.map((w) => `<col style="width:${w}">`).join("")}</colgroup>
+    <tr class="gs-cols"><th></th>${cols.map((_, i) => `<th>${String.fromCharCode(65 + i)}</th>`).join("")}</tr>
+    ${rows.map((r, ri) => { let c = 0; return `<tr class="${r.cls || ""}"><th class="gs-rnum">${ri + 1}</th>${r.cells.map(([h, span = 1, cls = ""]) => { const ref = String.fromCharCode(65 + c) + (ri + 1); c += span; return `<td${span > 1 ? ` colspan="${span}"` : ""} class="${cls}" data-ref="${ref}">${h}</td>`; }).join("")}</tr>`; }).join("")}</table>`;
+  const band = (t, n) => ({ cls: "gs-band", cells: [[L(t), n]] });
+  const tot = (t, n, outs) => ({ cls: "gs-tot", cells: [[L(t), n]].concat(outs) });
+  const p1 = grid(["34%", "26%", "16%", "24%"], [
+    { cls: "gs-title", cells: [[L(`NET SETTLEMENT CALCULATIONS · ${E(clientLF(c))}`), 4]] },
+    band("Settlement amount", 4),
+    { cls: "gs-head", cells: [H("Insurance"), H("Claim #"), H(""), H("Offer / Settlement")] },
+    ...[1, 2, 3].map((i) => ({ cells: [[inp("S" + i + "c", "wide", i === 1 ? "Insurance company" : "")], [inp("S" + i + "n", "wide")], [""], [inp("S" + i + "a"), 1, "m"]] })),
+    tot("SETTLEMENT AMOUNT", 3, [[out("gross"), 1, "m"]]),
+    { cells: [[L("ATTY FEES")], [L("<small>from the retainer</small>")], [inp("FEE", "pct", "33⅓%")], [out("fee"), 1, "m"]] },
+    band("Expense log", 4),
+    { cls: "gs-head", cells: [H("Expense"), ["", 2], H("Amount")] },
+    ...EXP_LABELS.map((l, j) => ({ cells: [[inp("X" + (j + 1) + "l", "wide", l), 3], [inp("X" + (j + 1) + "a"), 1, "m"]] })),
+    tot("TOTAL EXPENSES", 3, [[out("exp"), 1, "m"]])]);
+  const p2 = grid(["7%", "19%", "9.25%", "9.25%", "9.25%", "9.25%", "9.25%", "9.25%", "9.25%", "9.25%"], [
+    band("Medical bills", 10),
+    { cls: "gs-head", cells: ["Type", "Med Provider", "Total Charges", "PIP Payments", "Med Payments", "Health Payments", "Adjustments", "Balance Owed", "Agreed Reduction", "Max Reduction"].map((t) => [L(t), 1, "gs-h"]) },
+    ...med.map((i) => ({ cells: [[inp("M" + i + "t")], [inp("M" + i + "p", "wide")], ...["c", "pip", "med", "hea", "adj"].map((k) => [inp("M" + i + k), 1, "m"]), [out("M" + i + "bal"), 1, "m"], [inp("M" + i + "red"), 1, "m"], [inp("M" + i + "max"), 1, "m"]] })),
+    tot("TOTAL MEDICAL", 7, [[out("medBal"), 1, "m"], [out("medRed"), 1, "m"], [""]])]);
+  const p3 = grid(["24%", "36%", "20%", "20%"], [
+    band("Non medical", 4),
+    { cls: "gs-head", cells: [H("Type"), H("Entity"), H("Balance Owed"), H("Agreed Reduction")] },
+    ...non.map((i) => ({ cells: [[inp("N" + i + "t", "", ["Pre-Settlement Funding", "Prior Attorney", "Child Support", ""][i - 1])], [inp("N" + i + "p", "wide")], [inp("N" + i + "bal"), 1, "m"], [inp("N" + i + "red"), 1, "m"]] })),
+    tot("NON MEDICAL TOTAL OWED", 2, [[out("nonBal"), 1, "m"], [out("nonRed"), 1, "m"]]),
+    band("Total net settlement", 4),
+    { cells: [[L("Before reductions (settlement – fees – expenses – balances owed)"), 3], [out("netBefore"), 1, "m"]] },
+    tot("TOTAL NET SETTLEMENT (with the agreed reductions)", 3, [[out("net"), 1, "m"]])]);
+  const tabs = [["set", "Settlement & Expenses", p1], ["med", "Medical Bills", p2], ["net", "Non Medical & Net", p3]];
+  const on = tabs.some((t) => t[0] === UI.sheetTab) ? UI.sheetTab : "set";
+  return `<div class="ld-card ld-sheet gs">
+    <div class="gs-top"><span class="gs-logo" aria-hidden="true"></span><div><div class="gs-file">Net Settlement Calculations – ${E(clientLF(c))} <span class="gs-star">☆</span></div>
+      <div class="gs-menu"><span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span>Data</span><span>Tools</span><span>Extensions</span><span>Help</span></div></div>
+      <div class="gs-acts"><button class="btn btn-sm btn-navy" onclick="LNDesk.check('initial')">✓ Check initial sheet (Day ${deskDay("day2")})</button><button class="btn btn-sm btn-primary" onclick="LNDesk.check('final')">✓ Check final sheet (Day ${deskDay("day3")})</button></div></div>
+    <div class="gs-tool"><span>↶</span><span>↷</span><span>🖨</span><span>100%</span><span>$</span><span>%</span><span>.0</span><span>.00</span><span>123</span><span class="gs-sep"></span><b>B</b><i>I</i><s>S</s><span>A</span><span class="gs-sep"></span><span>⊞</span><span>≡</span></div>
+    <div class="gs-fx"><span class="gs-ref" id="gsRef">A1</span><span class="gs-fxi">fx</span><span class="gs-val" id="gsVal"></span></div>
     ${res("initial")}${res("final")}
-    <h3>Settlement amount</h3><table class="ld-t"><tr><th>Insurance</th><th>Claim #</th><th class="m">Offer / Settlement</th></tr>
-      ${[1, 2, 3].map((i) => `<tr><td>${inp("S" + i + "c", "wide", i === 1 ? "Insurance company" : "")}</td><td>${inp("S" + i + "n", "wide")}</td><td class="m">${inp("S" + i + "a")}</td></tr>`).join("")}
-      <tr class="tot"><td colspan="2">SETTLEMENT AMOUNT</td><td class="m">${out("gross")}</td></tr>
-      <tr><td>ATTY FEES</td><td>${inp("FEE", "pct", "33⅓%")} <small>from the retainer</small></td><td class="m">${out("fee")}</td></tr></table>
-    <h3>Expense log</h3><table class="ld-t"><tr><th>Expense</th><th class="m">Amount</th></tr>
-      ${EXP_LABELS.map((l, j) => `<tr><td>${inp("X" + (j + 1) + "l", "wide", l)}</td><td class="m">${inp("X" + (j + 1) + "a")}</td></tr>`).join("")}
-      <tr class="tot"><td>TOTAL EXPENSES</td><td class="m">${out("exp")}</td></tr></table>
-    <h3>Medical bills</h3><div class="ld-scroll"><table class="ld-t"><tr><th>Type</th><th>Med Provider</th><th class="m">Total Charges</th><th class="m">PIP Payments</th><th class="m">Med Payments</th><th class="m">Health Payments</th><th class="m">Adjustments</th><th class="m">Balance Owed</th><th class="m">Agreed Reduction</th><th class="m">Max Offer</th></tr>
-      ${med.map((i) => `<tr><td>${inp("M" + i + "t")}</td><td>${inp("M" + i + "p", "wide")}</td>${["c", "pip", "med", "hea", "adj"].map((k) => `<td class="m">${inp("M" + i + k)}</td>`).join("")}<td class="m">${out("M" + i + "bal")}</td><td class="m">${inp("M" + i + "red")}</td><td class="m">${inp("M" + i + "max")}</td></tr>`).join("")}
-      <tr class="tot"><td colspan="7">TOTAL MEDICAL</td><td class="m">${out("medBal")}</td><td class="m">${out("medRed")}</td><td></td></tr></table></div>
-    <h3>Non medical</h3><table class="ld-t"><tr><th>Type</th><th>Entity</th><th class="m">Balance Owed</th><th class="m">Agreed Reduction</th></tr>
-      ${non.map((i) => `<tr><td>${inp("N" + i + "t", "", ["Pre-Settlement Funding", "Prior Attorney", "Child Support", ""][i - 1])}</td><td>${inp("N" + i + "p", "wide")}</td><td class="m">${inp("N" + i + "bal")}</td><td class="m">${inp("N" + i + "red")}</td></tr>`).join("")}
-      <tr class="tot"><td colspan="2">NON MEDICAL TOTAL OWED</td><td class="m">${out("nonBal")}</td><td class="m">${out("nonRed")}</td></tr></table>
-    <h3>Total net settlement</h3><table class="ld-t"><tr><td>Before reductions (settlement – fees – expenses – balances owed)</td><td class="m">${out("netBefore")}</td></tr><tr class="tot"><td>TOTAL NET SETTLEMENT (with the agreed reductions)</td><td class="m">${out("net")}</td></tr></table>
+    <div class="gs-panes">${tabs.map(([k, , g]) => `<div class="gs-pane" data-tab="${k}"${k === on ? "" : " hidden"}>${g}</div>`).join("")}</div>
+    <div class="gs-tabs"><span class="gs-add">＋</span><span class="gs-all">☰</span>${tabs.map(([k, t]) => `<button type="button" class="gs-tab${k === on ? " on" : ""}" data-tab="${k}" onclick="LNDesk.sheetTab('${k}')">${E(t)}</button>`).join("")}
+      <span class="gs-sum">Total net settlement: <b>${out("net")}</b></span></div>
   </div>`;
 }
 function vDrafts(c, w){
@@ -624,8 +651,11 @@ function view(){
 
 /* ---------- actions ---------- */
 function bindSheet(){
+  // the formula bar: the focused cell's address and its value (a total shows its formula)
+  document.querySelectorAll(".gs-grid td").forEach((td) => td.addEventListener("focusin", () => { const r = document.getElementById("gsRef"), v = document.getElementById("gsVal"), i = td.querySelector("input"); if(r) r.textContent = td.dataset.ref; if(v) v.textContent = i ? i.value : ""; document.querySelectorAll(".gs-grid td.sel").forEach((x) => x.classList.remove("sel")); td.classList.add("sel"); }));
+  document.querySelectorAll(".gs-grid td").forEach((td) => { if(td.querySelector("output")) td.addEventListener("click", () => { const r = document.getElementById("gsRef"), v = document.getElementById("gsVal"); if(r) r.textContent = td.dataset.ref; if(v) v.textContent = "=SUM(…)  " + td.textContent; document.querySelectorAll(".gs-grid td.sel").forEach((x) => x.classList.remove("sel")); td.classList.add("sel"); }); });
   document.querySelectorAll(".ld-sheet .ld-in").forEach((el) => el.addEventListener("input", () => {
-    const w = W(); w.sheet.cells[el.dataset.k] = el.value; const o = sheetCalc(w.sheet.cells);
+    const w = W(); w.sheet.cells[el.dataset.k] = el.value; const o = sheetCalc(w.sheet.cells); const fv = document.getElementById("gsVal"); if(fv) fv.textContent = el.value;
     document.querySelectorAll("[data-o]").forEach((x) => { x.textContent = money(o[x.dataset.o]); }); save();
   }));
 }
@@ -633,6 +663,9 @@ window.LNDesk = {
   view, tasks, cases: CASES, caseOf: () => CASE(), expected: (stage) => expected(CASE(), W(), stage),
   stageDone: (stage) => tasks(stage).every((t) => t.ok),
   after(){ if(document.querySelector(".ld-sheet")) bindSheet(); },
+  // 📊 the sheet's tabs (Settlement & Expenses · Medical Bills · Non Medical & Net), switched without a redraw
+  sheetTab(k){ UI.sheetTab = k; document.querySelectorAll(".gs-pane").forEach((x) => { x.hidden = x.dataset.tab !== k; }); document.querySelectorAll(".gs-tab").forEach((x) => x.classList.toggle("on", x.dataset.tab === k)); },
+  sheetTabFor(key){ const el = document.querySelector(`.ld-in[data-k="${key}"]`), pane = el && el.closest(".gs-pane"); if(pane && pane.hidden) this.sheetTab(pane.dataset.tab); },
   // the Net Sheet embedded in a day's step (index.html: kind "netsheet")
   sheetHtml(){ const c = CASE(), w = W(); return vSheet(c, w); },
   sheetOk: (stage) => !!(W().checks[stage] && W().checks[stage].ok),
@@ -739,6 +772,40 @@ css.textContent = `.ld{display:flex;flex-direction:column;gap:12px}
 .ld-sheet h3{font-size:17px !important}.ld-check{font-size:14.5px !important}.ld-check li.ok{color:#2E6343 !important}.ld-check small{color:var(--ink) !important}
 .ld-form label,.ld-compose label{font-size:13.5px !important;color:var(--ink) !important}.ld-form input,.ld-compose input,.ld-compose select,.ld-compose textarea{font-size:15px !important}
 .ld-coach{font-size:14.5px !important}.ld-att{font-size:14px !important}
-.ld-chk{flex-direction:row !important;align-items:flex-start;gap:6px !important;font-weight:600 !important;color:var(--ink) !important}.ld-prev{display:flex;min-width:0}.ld-prev .ld-doc{min-height:calc(100vh - 320px)}`;
+.ld-chk{flex-direction:row !important;align-items:flex-start;gap:6px !important;font-weight:600 !important;color:var(--ink) !important}.ld-prev{display:flex;min-width:0}.ld-prev .ld-doc{min-height:calc(100vh - 320px)}
+/* 📊 The Net Sheet, as Google Sheets draws it */
+.gs{padding:0 !important;overflow:hidden;border:1px solid #DADCE0 !important;border-radius:10px !important;background:#fff !important;font-family:Arial, Roboto, sans-serif;color:#202124;}
+.gs-top{display:flex;align-items:center;gap:10px;padding:6px 12px 2px;background:#F9FBFD;}
+.gs-logo{width:22px;height:30px;border-radius:3px;background:#0F9D58;position:relative;flex:none;}
+.gs-logo::after{content:"";position:absolute;left:5px;right:5px;top:11px;height:12px;border:2px solid #fff;border-radius:1px;background:linear-gradient(#fff,#fff) center/2px 100% no-repeat, linear-gradient(#fff,#fff) center/100% 2px no-repeat;}
+.gs-file{font-size:17px;color:#202124;font-weight:400;} .gs-star{color:#5F6368;font-size:14px;}
+.gs-menu{display:flex;gap:12px;font-size:13.5px;color:#202124;} .gs-menu span{padding:1px 2px;border-radius:4px;cursor:default;} .gs-menu span:hover{background:#E8EAED;}
+.gs-acts{margin-left:auto;display:flex;gap:6px;}
+.gs-tool{display:flex;align-items:center;gap:12px;margin:4px 10px;padding:4px 12px;background:#EDF2FA;border-radius:18px;font-size:13px;color:#444746;}
+.gs-tool b,.gs-tool i,.gs-tool s{font-family:Georgia, serif;} .gs-sep{width:1px;height:16px;background:#C7C7C7;}
+.gs-fx{display:flex;align-items:center;border-top:1px solid #E1E3E1;border-bottom:1px solid #E1E3E1;font-size:13px;min-height:26px;}
+.gs-ref{width:80px;padding:3px 8px;border-right:1px solid #E1E3E1;color:#202124;} .gs-fxi{padding:0 10px;color:#5F6368;font-style:italic;border-right:1px solid #E1E3E1;} .gs-val{padding:3px 10px;font-family:inherit;}
+.gs-panes{overflow:hidden;}
+.gs-grid{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;}
+.gs-grid col.gs-rn{width:40px;}
+.gs-grid th{background:#F8F9FA;color:#5F6368;font-weight:400;font-size:11.5px;border:1px solid #E1E3E1;text-align:center;padding:1px 0;}
+.gs-grid td{border:1px solid #E1E3E1;padding:0;height:21px;background:#fff;vertical-align:middle;overflow:hidden;white-space:nowrap;}
+.gs-grid td.m{text-align:right;} .gs-grid td.sel{outline:2px solid #1A73E8;outline-offset:-2px;}
+.gs .ld-in{border:0 !important;border-radius:0 !important;background:transparent !important;width:100% !important;min-width:0 !important;height:20px;padding:0 6px !important;font:400 13px Arial, Roboto, sans-serif !important;color:#202124;}
+.gs .ld-in:focus{outline:none;}
+.gs td.m .ld-in{text-align:right;}
+.gs output{font:400 13px Arial, Roboto, sans-serif !important;padding:0 6px;}
+.gs-lbl{padding:0 6px;font-size:13px;}
+.gs-title td{font-weight:700;font-size:14px;height:28px;} .gs-title .gs-lbl{font-size:14px;}
+.gs-band td{background:#1A2238 !important;color:#fff;font-weight:700;} .gs-band .gs-lbl{color:#fff;}
+.gs-head td{background:#F3F3F3;font-weight:700;} .gs-head .gs-lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.02em;white-space:normal;line-height:1.15;display:block;}
+.gs-tot td{background:#FFF2CC;font-weight:700;} .gs-tot output{font-weight:700 !important;}
+.gs-tabs{display:flex;align-items:center;gap:2px;background:#F8F9FA;border-top:1px solid #E1E3E1;padding:0 8px;min-height:34px;}
+.gs-add,.gs-all{color:#5F6368;padding:0 8px;font-size:15px;}
+.gs-tab{border:0;background:transparent;padding:7px 16px;font:500 13px Arial, Roboto, sans-serif;color:#444746;border-radius:0;cursor:pointer;}
+.gs-tab.on{background:#E1E9F7;color:#0B57D0;border-bottom:3px solid #0B57D0;font-weight:700;}
+.gs-sum{margin-left:auto;font-size:13px;color:#444746;}
+.gs .ld-check{margin:6px 12px;}
+`;
 document.head.appendChild(css);
 })();
