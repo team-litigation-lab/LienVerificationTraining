@@ -10,11 +10,11 @@ const b64u = (b) => Buffer.from(b).toString('base64').replace(/\+/g, '-').replac
 const ticket = (t) => { const p = b64u(JSON.stringify(t)); return `${p}.${b64u(crypto.createHmac('sha256', 'portal-sso:ci-portal').update(p).digest())}`; };
 const bottom = (p, sel) => p.evaluate((s) => document.querySelector(s).getBoundingClientRect().bottom, sel);
 
-// ▶ Next: a 🎯 Skill Activity's Next opens the 🧪 Practice Lab (the step moves on), and the walk-through comes back to the lesson
+// ▶ Next: a 🎯 Skill Activity's Next opens that activity in the 🧪 Practice Lab (the step moves on), and the walk-through comes back to the lesson
 const nextStep = async (pg) => {
-  const act = await pg.locator('.stage-activity').count();
+  const act = await pg.locator('.stage-activity').count(), want = act ? await pg.evaluate(() => stepsOf(dayByNum(state.dayNum))[state.step].module.id) : null;
   await pg.click('.next-btn');
-  if (act) { if (!(await pg.evaluate(() => state.view === 'practice'))) throw new Error('a Skill Activity\'s Next opens the Practice Lab'); await pg.evaluate(() => goto('player')); }
+  if (act) { if (!(await pg.evaluate((w) => state.view === 'lab' && state.labId === w, want))) throw new Error('a Skill Activity\'s Next opens its own activity in the Practice Lab'); await pg.click('.lab-top .back-link'); await pg.waitForSelector('.player-bar'); }
   if (await pg.locator('.stage-kb').count() && !/api\/launch\?tool=kb/.test(await pg.getAttribute('.kb-btn', 'href'))) throw new Error('the Knowledge Base step links the Knowledge Base');
 };
 (async () => {
