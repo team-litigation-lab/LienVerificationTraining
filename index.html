@@ -775,14 +775,14 @@ main.main-lab{max-width:1600px;margin:0 auto;padding:12px 20px 10px;}
 // 📐 One screen for whole pages too (the Practice Lab, the Lien Desk): their content is drawn smaller, down to 90% (readable on a laptop), until the page stops scrolling.
 (function(){
   function fitMain(){
-    var m = document.querySelector("main.main-practice, main.main-wide"); if(!m) return;
+    var m = document.querySelector("main.main-practice:not(.main-cp)"); if(!m) return;   // (the Case Profile and the Lien Desk run full width and scroll)
     var kids = [].slice.call(m.children); kids.forEach(function(c){ c.style.zoom = ""; });
     if(innerWidth < 1000 || innerHeight < 480) return;
     var de = document.documentElement, z = 1;
     while(de.scrollHeight - innerHeight > 1 && z > 0.9){ z = Math.round((z - 0.03) * 100) / 100; kids.forEach(function(c){ c.style.zoom = String(z); }); }
   }
   var q = false, key = "";
-  function soon(){ if(!q){ q = true; requestAnimationFrame(function(){ q = false; var m = document.querySelector("main.main-practice, main.main-wide"); var k = m ? innerWidth + "x" + innerHeight + ":" + m.innerHTML.length : ""; if(k && k !== key){ key = k; fitMain(); } }); } }
+  function soon(){ if(!q){ q = true; requestAnimationFrame(function(){ q = false; var m = document.querySelector("main.main-practice:not(.main-cp)"); var k = m ? innerWidth + "x" + innerHeight + ":" + m.innerHTML.length : ""; if(k && k !== key){ key = k; fitMain(); } }); } }
   function start(){ new MutationObserver(soon).observe(document.body, {childList:true, subtree:true}); window.addEventListener("resize", function(){ key = ""; soon(); }); soon(); }
   if(document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 })();
@@ -833,6 +833,17 @@ main.main-lab{max-width:1600px;margin:0 auto;padding:12px 20px 10px;}
   .ag-focus h4{font-size:clamp(14px, 1.95vh, 18px);margin:2px 0 6px;}
   .ag-obj{font-size:clamp(22px, 3.23vh, 32px);font-weight:700;line-height:1.3;margin-bottom:clamp(10px, 1.8vh, 22px);}
   .ag-keys{font-size:clamp(19px, 2.83vh, 28px);row-gap:clamp(4px, 0.9vh, 12px);line-height:1.2;}
+}
+</style>
+<style>
+/* 🖥 the Case Profile and the Lien Desk: the window's full width, and bigger, bolder type on a laptop or larger */
+main.main-cp, main.main-wide{max-width:none !important;padding-left:24px !important;padding-right:24px !important;}
+@media (min-width:1200px){
+  main.main-cp > *{zoom:1.18;max-width:none !important;}
+  main.main-wide > *{zoom:1.15;}
+  main.main-cp .cp-card, main.main-cp .cp-card p, main.main-cp .cp-card li, main.main-cp .cp-card dd, main.main-cp .cp-t td{font-weight:600;}
+  main.main-cp .cp-card h2{font-weight:800;}
+  main.main-wide .ld-sheet, main.main-wide .ld-mail, main.main-wide .ld-file{font-weight:600;}
 }
 </style>
 </head>
@@ -1016,23 +1027,29 @@ const slidesOf = (t) => t.slides ? ` <span>slides ${esc(t.slides)}</span>` : "";
 const IS_VIDEO = (m) => m.kind === "video" || m.kind === "videos";
 // 🧪 a simulation is in the Practice Lab (its own page), not a step; the Knowledge Check stays in the day
 const IS_LAB = (m) => m.kind === "practice" && !/knowledge check/i.test(m.title || "");
-function stepMods(d){ return d.modules.filter((m) => !IS_VIDEO(m) && !IS_LAB(m)); }
+function stepMods(d){ const a = d.modules.filter((m) => !IS_VIDEO(m) && !IS_LAB(m)); return a.filter((m) => !IS_CHECK(m)).concat(a.filter(IS_CHECK)); }   // the checks last
 function labMods(d){ return d.modules.filter(IS_LAB); }
 function videoMods(d){ return d.modules.filter(IS_VIDEO); }
 function stepsOf(d){
-  return [{ type: "agenda", title: "Training Agenda" }]
-    .concat(stepMods(d).flatMap((m, j) => {
-      const mm = Object.assign({ day: d.day }, m), deck = m.kind === "slides" ? deckOf(m) : null;
-      // a lesson deck is embedded one slide per step: Next moves slide by slide, and Step n of N counts every slide
-      if(deck) return deck.slides.map((sl, k) => ({ type: "module", module: mm, n: j + 1, slide: k, last: k === deck.slides.length - 1,
-        title: `Module ${j + 1} · Slide ${k + 1} of ${deck.slides.length} · ${sl.title}` }));
-      return [{ type: "module", module: mm, n: j + 1, title: `Module ${j + 1} · ${modLabel(m)}` }];
-    }))
-    // 🎯 the day's Skill Activities (its simulations), after the lessons and the Knowledge Check: each one's Next opens the 🧪 Practice Lab
-    .concat(labMods(d).map((m, k) => ({ type: "activity", module: Object.assign({ day: d.day }, m), k, title: `Skill Activity ${k + 1} · ${actTitle(m)}` })))
-    // 📚 then the Knowledge Base (its button opens it), and END of Module
-    .concat([{ type: "kb", title: "Knowledge Base" }]);
+  const mods = stepMods(d), out = [{ type: "agenda", title: "Training Agenda" }];
+  const modSteps = (m) => { const j = mods.indexOf(m), mm = Object.assign({ day: d.day }, m), deck = m.kind === "slides" ? deckOf(m) : null;
+    // a lesson deck is embedded one slide per step: Next moves slide by slide, and Step n of N counts every slide
+    if(deck) return deck.slides.map((sl, k) => ({ type: "module", module: mm, n: j + 1, slide: k, last: k === deck.slides.length - 1,
+      title: `Module ${j + 1} · Slide ${k + 1} of ${deck.slides.length} · ${sl.title}` }));
+    return [{ type: "module", module: mm, n: j + 1, title: `Module ${j + 1} · ${modLabel(m)}` }]; };
+  // 🎯 each Skill Activity right where the day has it (after the lesson or guide it practises): its Next opens it in the 🧪 Practice Lab
+  let k = 0;
+  d.modules.forEach((m) => { if(IS_VIDEO(m) || IS_CHECK(m)) return;
+    if(IS_LAB(m)){ out.push({ type: "activity", module: Object.assign({ day: d.day }, m), k, title: `Skill Activity ${++k} · ${actTitle(m)}` }); return; }
+    out.push(...modSteps(m)); });
+  // ✍️ then the day's checks, all the questions in one place (the Knowledge Check, and the Process Questions where a day has them)
+  mods.filter(IS_CHECK).forEach((m) => out.push(...modSteps(m)));
+  // 📚 then the Knowledge Base (its button opens it), and END of Module
+  out.push({ type: "kb", title: "Knowledge Base" });
+  return out;
 }
+// the day's questions (the Knowledge Check, the Process Questions): they come last, together
+const IS_CHECK = (m) => (m.kind === "practice" && /knowledge check/i.test(m.title || "")) || m.kind === "questions";
 // 📚 the LSH Knowledge Base, opened through the Training Portal's sign-in (as the Foundational Training opens it)
 const KB_URL = "https://cm-training-activity.pages.dev/api/launch?tool=kb";
 // ✍️ The day's Knowledge Check: it is linked from the last step and must be finished before the module can end.
