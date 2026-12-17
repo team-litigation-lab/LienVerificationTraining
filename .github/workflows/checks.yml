@@ -42,3 +42,4 @@ jobs:
           node .github/scripts/practice.cjs http://localhost:8787/
           node .github/scripts/contrast.cjs http://localhost:8787/
           node .github/scripts/scorecard-new-trainees.cjs http://localhost:8787/
+          node .github/scripts/load-fail.cjs http://localhost:8787/
