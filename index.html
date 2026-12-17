@@ -935,7 +935,13 @@ async function authStatus(){
   }catch(e){ /* offline: keep the defaults */ }
 }
 function tokenSubject(tok){ const p = String(tok || "").split("."); return p.length === 4 ? decodeURIComponent(p[1]) : ""; }
-function setAdminToken(tok){ state.adminToken = tok || ""; state.isAdmin = !!tok; store(TOKEN_KEYS.admin, state.adminToken); }
+function setAdminToken(tok){
+  state.adminToken = tok || ""; state.isAdmin = !!tok; store(TOKEN_KEYS.admin, state.adminToken);
+  // a trainer who signs in with the admin password on this page: the course links weren't readable before (no token), so read
+  // them now; otherwise every lesson shows the original addresses and Admin's Course Links boxes are blank, and saving them
+  // would clear every replacement already saved
+  if(tok && state.view === "login") loadCourseLinks().then(render);
+}
 function setTraineeToken(tok){ state.authToken = tok || ""; state.traineeId = tokenSubject(tok); store(TOKEN_KEYS.trainee, state.authToken); }
 async function logout(){
   setAdminToken(""); setTraineeToken("");
@@ -1782,7 +1788,7 @@ function render(){
   await renewSession();   // a token that ran out (8 hours with no activity) signs out here, before the dashboard is drawn
   // Open mode (no MASTER_ADMIN_PASSWORD on the Worker yet): the Worker treats every request as an admin's.
   if(!state.secure && !state.traineeId){ state.isAdmin = true; }
-  await loadCourseLinks();
+  if(state.adminToken || state.authToken || !state.secure) await loadCourseLinks();   // (signed out: read once signed in, setAdminToken)
   if(state.traineeId && !state.isAdmin){
     await loadTrainee();
     if(traineeBlocked()) state.view = "pendingApproval";
