@@ -31,7 +31,7 @@ jobs:
         run: node .github/scripts/sso.cjs
       - name: The Worker builds (nothing is deployed)
         run: npx --yes wrangler@4 deploy --dry-run --outdir=/tmp/wrangler-out
-      - name: Smoke test in a browser, every step fits on one screen, colour contrast clears WCAG AA, and 🏅 Scorecards takes in every new trainee by itself
+      - name: Smoke test in a browser, every step fits on one screen, colour contrast clears WCAG AA, 🏅 Scorecards takes in every new trainee by itself, and a trainee can't copy the course
         run: |
           npm install --no-save playwright@1
           npx playwright install --with-deps chromium
@@ -44,3 +44,4 @@ jobs:
           node .github/scripts/scorecard-new-trainees.cjs http://localhost:8787/
           node .github/scripts/load-fail.cjs http://localhost:8787/
           node .github/scripts/course-links-signin.cjs http://localhost:8787/
+          node .github/scripts/no-copy.cjs http://localhost:8787/
