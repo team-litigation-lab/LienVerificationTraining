@@ -88,9 +88,6 @@ main{flex:1;max-width:1400px;margin:0 auto;padding:24px 20px 40px;width:100%;}
 .btn[disabled]{opacity:.42;cursor:not-allowed;pointer-events:none;}
 .btn-sm{padding:7px 13px;font-size:var(--font-sub);}
 .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:11.5px;font-weight:700;letter-spacing:.03em;}
-.pill-done{background:var(--success-bg);color:var(--success);border:1px solid rgba(63,125,88,.35);}
-.pill-open{background:rgba(219,132,55,.14);color:#7A3F0C;border:1px solid rgba(219,132,55,.4);}
-.pill-new{background:rgba(60,66,104,.1);color:var(--navy);border:1px solid rgba(60,66,104,.25);}
 .toast{position:fixed;top:78px;right:20px;max-width:min(380px, calc(100vw - 40px));line-height:1.4;background:var(--navy);color:#fff;padding:11px 20px;border-radius:9px;font-size:var(--font-body);box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:200;opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .25s ease, transform .25s ease;}
 .toast.show{opacity:1;transform:translateY(0);}
 .login-shell{min-height:70vh;display:flex;align-items:center;justify-content:center;padding:20px;}
@@ -216,8 +213,6 @@ main{flex:1;max-width:1400px;margin:0 auto;padding:24px 20px 40px;width:100%;}
 /* A slide or the session is 16:9 and as large as the window allows, so the Previous / Next bar stays on the screen (as in the CM course). */
 .stage .frame{position:relative;width:min(100%, calc((100vh - 400px) * 16 / 9));min-width:min(100%, 420px);aspect-ratio:16/9;margin:0 auto;border-radius:12px;overflow:hidden;background:#0f1324;}
 .stage .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
-.stage .frame-note{font-size:12.5px;color:#C9CDE3;margin:8px 2px 0;font-weight:500;}
-.stage .frame-note a{color:#F5C99A;font-weight:700;}
 .stage .empty{background:rgba(255,255,255,.08);border-radius:12px;padding:30px;text-align:center;color:#fff;}
 .agenda-theme{background:#FFFDF8;color:var(--ink);border:1px solid var(--orange-soft);border-radius:12px;padding:8px 14px;text-align:center;}
 .theme-tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7A3F0C;background:rgba(240,192,138,.5);border-radius:4px;padding:2px 8px;margin-bottom:6px;}
@@ -285,11 +280,6 @@ main{flex:1;max-width:1400px;margin:0 auto;padding:24px 20px 40px;width:100%;}
 .wrap-box li{padding:2px 0;}
 .wrap-note{font-weight:700 !important;color:var(--orange-deep) !important;}
 .side-note-box{background:#FFFDF8;border:1px solid var(--orange-soft);border-radius:10px;padding:10px 12px;font-size:13px;font-weight:600;line-height:1.45;color:var(--ink);}
-.trainer-notes{margin-top:6px;background:rgba(255,255,255,.7);border:1px dashed var(--navy-soft);border-radius:10px;padding:10px 12px;font-size:12.5px;}
-.trainer-notes b{color:var(--navy);}
-.trainer-notes ul{margin:6px 0 0;padding-left:16px;}
-.trainer-notes li{padding:2px 0;font-weight:500;overflow-wrap:anywhere;}
-.trainer-notes a{color:var(--orange-deep);font-weight:700;}
 .ans{white-space:pre-wrap;font-weight:500;font-size:13.5px;background:#F6F7FB;border-radius:6px;padding:6px 8px;margin-top:4px;}
 
 /* ---------- the Lien Desk's step in a day, and its page ---------- */
@@ -935,7 +925,13 @@ async function authStatus(){
   }catch(e){ /* offline: keep the defaults */ }
 }
 function tokenSubject(tok){ const p = String(tok || "").split("."); return p.length === 4 ? decodeURIComponent(p[1]) : ""; }
-function setAdminToken(tok){ state.adminToken = tok || ""; state.isAdmin = !!tok; store(TOKEN_KEYS.admin, state.adminToken); }
+function setAdminToken(tok){
+  state.adminToken = tok || ""; state.isAdmin = !!tok; store(TOKEN_KEYS.admin, state.adminToken);
+  // a trainer who signs in with the admin password on this page: the course links weren't readable before (no token), so read
+  // them now; otherwise every lesson shows the original addresses and Admin's Course Links boxes are blank, and saving them
+  // would clear every replacement already saved
+  if(tok && state.view === "login") loadCourseLinks().then(render);
+}
 function setTraineeToken(tok){ state.authToken = tok || ""; state.traineeId = tokenSubject(tok); store(TOKEN_KEYS.trainee, state.authToken); }
 async function logout(){
   setAdminToken(""); setTraineeToken("");
@@ -971,13 +967,21 @@ function resumeWhereLeftOff(){
 /* ---------- the trainee's record ----------
    trainee:<id> carries dayProgress, the field the Portal's program-progress and attendance read for every course:
    { "<day>": { done, doneAt, step, modules: { <module id>: true } } }, plus lastActive (see recordStep). */
+// Never save over a record that couldn't be read: one failed read (a 500, a network blip) used to look like a brand-new trainee,
+// and the empty record was saved over the real one, finished days and all. Saving waits until both reads worked (the same
+// guard as Lien Negotiator's index.html).
+let loadedOk = false;
 async function loadTrainee(){
   if(!state.traineeId) return;
-  try{ state.trainee = await kvGet("trainee:" + state.traineeId); }catch(e){ state.trainee = null; }
+  loadedOk = false;
+  try{ state.trainee = await kvGet("trainee:" + state.traineeId); }
+  catch(e){ toast("Couldn't load your progress. Reload the page before you go on: nothing is saved until it loads."); state.trainee = state.trainee || { id: state.traineeId, name: state.traineeId, dayProgress: {} }; state.progress = state.progress || {}; return; }
   if(!state.trainee) state.trainee = { id: state.traineeId, name: state.traineeId, dayProgress: {} };
   state.trainee.dayProgress = state.trainee.dayProgress || {};
   state.trainee.lastActive = new Date().toISOString();
-  try{ state.progress = (await kvGet("progress:" + state.traineeId)) || {}; }catch(e){ state.progress = {}; }
+  try{ state.progress = (await kvGet("progress:" + state.traineeId)) || {}; }
+  catch(e){ toast("Couldn't load your work. Reload the page before you go on: nothing is saved until it loads."); state.progress = state.progress || {}; return; }
+  loadedOk = true;
   // the Lien Desk: the case a trainer assigned (assign:<id>), and a fully executed release they uploaded (release:<id>)
   try{
     const a = (await kvGet("assign:" + state.traineeId)) || {};
@@ -991,7 +995,7 @@ async function loadTrainee(){
 }
 let saveTimer = null;
 function saveTrainee(){
-  if(!state.traineeId || !state.trainee) return;
+  if(!state.traineeId || !state.trainee || !loadedOk) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => { kvSet("trainee:" + state.traineeId, state.trainee).catch(() => toast("Couldn't save your progress. Check your connection.")); }, 300);
 }
@@ -1070,7 +1074,6 @@ function dayProg(d, rec){ const dp = ((rec || state.trainee) || {}).dayProgress 
 function moduleDone(m, rec){ const p = dayProg(dayByNum(m.day), rec); return !!(p.modules && p.modules[m.id]); }
 function dayCount(d, rec){ return stepMods(d).filter((m) => moduleDone(Object.assign({ day: d.day }, m), rec)).length; }
 function dayStatus(d, rec){ const p = dayProg(d, rec); return p.done ? "done" : (dayCount(d, rec) || p.step) ? "open" : "new"; }
-function pillFor(st){ return st === "done" ? '<span class="pill pill-done">✓ Completed</span>' : st === "open" ? '<span class="pill pill-open">In progress</span>' : '<span class="pill pill-new">Not started</span>'; }
 // The trainee's place in a day, and what moving on from a step records: a module is complete once they go past it,
 // the day once they finish its last step. A trainer moves freely and nothing is recorded.
 function recordStep(d, from, to){
@@ -1446,7 +1449,6 @@ function viewPlayer(){
   </div>`;
 }
 // What a module's step shows, by its kind.
-function frameNote(text, page){ return `<p class="frame-note">${esc(text)} ${page ? `<a href="${esc(page)}" target="_blank" rel="noopener">Open in a new tab ↗</a>` : ""}</p>`; }
 function moduleBody(m){
   if(m.kind === "lab"){
     const c = LNDesk.caseOf(), list = LNDesk.tasks(m.stage), done = list.filter((t) => t.ok).length;
@@ -1523,19 +1525,12 @@ function moduleBody(m){
   }
   return "";
 }
-// The trainer's notes for a step: shown in the side panel to a trainer only (never to a trainee).
-function linkify(t){ return esc(t).replace(/https:\/\/[^\s<]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https:\/\/(www\.)?/, "").slice(0, 34)}…</a>`); }
-function trainerNotes(d, s){
-  if(!state.isAdmin || !d.trainerNotes) return "";
-  const notes = d.trainerNotes[s.type === "module" ? s.module.id : s.type];
-  return notes && notes.length ? `<div class="trainer-notes"><b>🔒 Trainer notes</b><ul>${notes.map((x) => `<li>${linkify(x)}</li>`).join("")}</ul></div>` : "";
-}
 // The trainee's answers (process questions), kept in progress:<id> as { answers: { <module id>: [answer, …] } }.
 function answersOf(id, rec){ const a = ((rec || state.progress) || {}).answers || {}; return a[id] || []; }
 // progress:<id> (the process-question answers and the Lien Desk), saved a moment after the last change.
 let progressTimer = null;
 function saveProgress(){
-  if(state.isAdmin || !state.traineeId || !state.progress) return;
+  if(state.isAdmin || !state.traineeId || !state.progress || !loadedOk) return;
   clearTimeout(progressTimer);
   progressTimer = setTimeout(() => { kvSet("progress:" + state.traineeId, state.progress).catch(() => toast("Couldn't save your work. Check your connection.")); }, 600);
 }
@@ -1599,11 +1594,6 @@ function slideGo(id, delta){
   if(!t || t.type !== "module" || t.module.id !== id) return false;
   stepTo(j); return true;
 }
-function slideText(id){
-  const m = moduleById(id), deck = m && deckOf(m); if(!deck) return;
-  const sl = deck.slides[slideAt(m)];
-  overlay(`<div class="mh-day">📝 Slide ${sl.n} of ${deck.slides.length}${sl.section ? " · " + esc(sl.section) : ""}</div><div class="mh-title">${esc(sl.title)}</div>`, (sl.text.length ? `<ul class="slide-text">${sl.text.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : `<p>This slide is a picture with no text of its own.</p>`) + (sl.from ? `<p style="margin-top:10px;font-size:13px">From <b>${esc(sl.from)}</b>${sl.handout ? ` · <a href="${esc(sl.handout)}" target="_blank" rel="noopener">open the full deck ↗</a>` : ""}</p>` : ""));
-}
 function curSlidesModule(){ const d = dayByNum(state.dayNum), s = d && stepsOf(d)[state.step || 0]; return s && s.type === "module" && s.module.kind === "slides" ? s.module : null; }
 
 document.addEventListener("keydown", (e) => {
@@ -1643,15 +1633,13 @@ async function loadAdmin(){
   state.admin.loading = false; render();
 }
 const QUESTION_MODULES = ALL_MODULES.filter((m) => m.kind === "questions");
-// 🎯 A trainee's practice sessions (progress:<id> practice), best score per day: "🎯 D1 90 · D3 100".
+// 🎯 A trainee's practice sessions (progress:<id> practice): best and last score per activity (the trainee's ✍️ Answers tab).
 const PRACTICE_MODULES = ALL_MODULES.filter((m) => m.kind === "practice");
-function practiceLine(p){ const px = (p || {}).practice || {}; const got = PRACTICE_MODULES.filter((m) => px[m.id]); return got.length ? "🎯 " + got.map((m) => `D${m.day} ${px[m.id].best}`).join(" · ") : ""; }
 function answersHtml(id){
   const r = (state.admin.rows || []).find((x) => x.id === id), p = (state.admin.progress || {})[id], px = (p || {}).practice || {};
   const prac = PRACTICE_MODULES.filter((m) => px[m.id]).map((m) => `<li><b>Day ${m.day} · ${esc(m.title)}</b>: best ${px[m.id].best}/100, last ${px[m.id].last}/100 · ${px[m.id].runs} run${px[m.id].runs === 1 ? "" : "s"}</li>`).join("");
   return (prac ? `<h3 style="margin:4px 0 8px;color:var(--navy)">🎯 Practice sessions & simulations</h3><ul class="topic-list">${prac}</ul>` : "") + QUESTION_MODULES.map((m) => `<h3 style="margin:4px 0 8px;color:var(--navy)">Day ${m.day} · ${esc(m.title)}${p && p.answerGrades && p.answerGrades[m.id] ? ` · 🏅 ${p.answerGrades[m.id].score}/100` : ""}</h3><ol class="topic-list">${m.questions.map((q, j) => `<li><b>${q.core ? "★ " : ""}${esc(q.q)}</b><div class="ans">${esc((answersOf(m.id, p)[j] || "").trim() || "(no answer)")}</div></li>`).join("")}</ol>`).join("");
 }
-function showAnswers(id){ openTrainee(id, "answers"); }
 async function assignCase(id, caseId){
   const a = Object.assign({}, (state.admin.assign || {})[id] || {}, { caseId });
   try{ await kvSet("assign:" + id, a); state.admin.assign[id] = a; toast(caseId ? "Case assigned." : "Assignment cleared: the trainee gets their own case."); }catch(e){ toast(e.message); }
@@ -1691,10 +1679,8 @@ async function saveCourseLinks(){
   }
   try{ await kvSet("settings:course", out); state.courseLinks = out; toast("Course links saved."); }catch(e){ toast(e.message); }
 }
-// Admin: the batch on one page, every trainee once. Tiles (how many are ready, need work, in progress, not started:
-// each filters the table), a search and batch filter, then one table: each day's score or status, the average, the
-// result and what to check next. ▸ Open shows everything about one trainee in one panel (Scorecard, Lien Desk case,
-// answers, access). Course links sit folded at the bottom.
+// Admin: js/lsh-admin-shell.js draws the sections (below); ▸ Open on 🗂 Trainee files shows everything about one trainee in
+// one panel (Scorecard, answers, access).
 function viewAdmin(){
   if(state.admin.rows == null && !state.admin.loading) setTimeout(loadAdmin, 0);
   const all = state.admin.rows || [];
@@ -1717,9 +1703,6 @@ function viewAdmin(){
       </div>`
   });
 }
-function adminFilter(v){ state.admin.filter = state.admin.filter === v ? "" : v; render(); }
-function adminBatch(v){ state.admin.batch = v; render(); }
-function adminSearch(v){ state.admin.q = v; clearTimeout(adminSearch.t); adminSearch.t = setTimeout(() => { render(); const i = document.querySelector(".ad-q"); if(i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250); }
 // One trainee, in one panel: 🏅 Scorecard · 🗂 Lien Desk · ✍️ Answers · 🔑 Access (tabs, one shown at a time).
 function openTrainee(id, tab){
   const r = (state.admin.rows || []).find((x) => x.id === id); if(!r) return;
@@ -1774,7 +1757,7 @@ function render(){
   await renewSession();   // a token that ran out (8 hours with no activity) signs out here, before the dashboard is drawn
   // Open mode (no MASTER_ADMIN_PASSWORD on the Worker yet): the Worker treats every request as an admin's.
   if(!state.secure && !state.traineeId){ state.isAdmin = true; }
-  await loadCourseLinks();
+  if(state.adminToken || state.authToken || !state.secure) await loadCourseLinks();   // (signed out: read once signed in, setAdminToken)
   if(state.traineeId && !state.isAdmin){
     await loadTrainee();
     if(traineeBlocked()) state.view = "pendingApproval";
