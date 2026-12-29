@@ -610,7 +610,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 <link rel="stylesheet" href="/css/cs-dash.css?v=2026.11.27i-gold">
 <link rel="stylesheet" href="/css/cs-player.css?v=2026.11.27i">
 <link rel="stylesheet" href="/css/lsh-nexus.css?v=2026.12.04b">
-<script src="/js/portal-gate.js?v=2026.10.23-dashboard"></script>
+<script src="/js/portal-gate.js?v=2026.12.29"></script>
 <script src="/js/cs-decks.js?v=2026.11.27p"></script>
 <script src="/js/cs-practice.js?v=2026.12.04sa"></script>
 <script src="/js/lv-practice.js?v=2026.12.03kc"></script>
@@ -849,7 +849,7 @@ main.main-cp, main.main-wide{max-width:none !important;padding-left:24px !import
    repo) expects of an engine: state, render(), goto(), authStatus(), logout(), setAdminToken(),
    setTraineeToken(), submitLogin() and resumeWhereLeftOff().
    ============================================================ */
-const APP_BUILD = "2026.11.28-1";
+const APP_BUILD = "2026.12.29-1";
 const PORTAL_HOME = "https://cm-training-activity.pages.dev/";
 const LOGO_FULL_SRC = "/js/lsh-logo-dark.png";
 const COURSE = window.LN_COURSE;
@@ -884,6 +884,7 @@ async function api(path, body){
   if(tok) h.Authorization = "Bearer " + tok;
   const r = await fetch(path, {method:"POST", headers:h, body:JSON.stringify(body || {})});
   const j = await r.json().catch(() => ({}));
+  if(r.status === 401 && j.code === "access-removed" && window.portalGate && portalGate.notice) portalGate.notice(j.error);
   if(r.status === 401 && path.startsWith("/api/storage")){ await logout(); throw new Error("Sign-in required"); }
   if(!r.ok) throw new Error(j.error || ("Request failed (" + r.status + ")"));
   return j;
@@ -905,7 +906,7 @@ async function renewSession(){
       if(left <= 0){ await logout(); return; }                                       // 8 hours with no activity: signed out
       if(left < SESSION_IDLE_MS - SESSION_RENEW_MS || left > SESSION_IDLE_MS){          // not renewed in the last few minutes
         const r = await fetch("/api/auth/refresh", {method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer " + tok}, body:"{}"});
-        if(r.status === 401){ await logout(); return; }                              // run out, or the secret changed: sign in again
+        if(r.status === 401){ const j401 = await r.json().catch(() => ({})); if(j401.code === "access-removed" && window.portalGate && portalGate.notice) portalGate.notice(j401.error); await logout(); return; }                              // run out, or the secret changed: sign in again
         const j = await r.json().catch(() => ({}));
         if(j.token && (state.adminToken === tok || state.authToken === tok)) set(j.token);
       }
