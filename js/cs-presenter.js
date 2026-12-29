@@ -51,13 +51,14 @@ const NOTES = {};
 function notesFor(sl){
   const m = /^\/decks\/([a-z0-9-]+)\/(\d+)\.webp$/.exec(String((sl && sl.img) || "")), st = window.state || {};
   if(!m) return { text: "" };
-  if(!st.isAdmin || !st.adminToken) return { locked: true };
+  // (open mode, before an admin password is set: the trainer has no token, and worker.js serves the notes without one)
+  if(!st.isAdmin || (!st.adminToken && st.secure !== false)) return { locked: true };
   const deck = m[1], got = NOTES[deck];
   if(Array.isArray(got)) return { text: got[+m[2] - 1] || "" };
   if(got === "error") return { error: true };
   if(got !== "loading"){
     NOTES[deck] = "loading";
-    fetch("/api/deck-notes?deck=" + encodeURIComponent(deck), { headers: { Authorization: "Bearer " + st.adminToken }, cache: "no-store" })
+    fetch("/api/deck-notes?deck=" + encodeURIComponent(deck), { headers: st.adminToken ? { Authorization: "Bearer " + st.adminToken } : {}, cache: "no-store" })
       .then((r) => r.ok ? r.json() : Promise.reject(new Error(String(r.status))))
       .then((j) => { NOTES[deck] = j && Array.isArray(j.notes) ? j.notes : "error"; }, () => { NOTES[deck] = "error"; })
       .then(refresh);
