@@ -7,3 +7,6 @@ wrangler.json
 cards/build_pages.py
 plan
 decks/*.py
+# the presenter's speaker notes: worker.js serves them to a trainer only (/api/deck-notes); js/cs-decks.js has none
+decks/*/notes.json
+decks/deck-notes.mjs
