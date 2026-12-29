@@ -63,6 +63,8 @@ const stopped = (p, sel, type) => p.evaluate(([sel, type]) => {
   assert.notEqual(own.shown || 'none', 'none', 'a trainee printing their own scorecard gets it on paper');
   assert.notEqual(own.mark, 'none', "a trainee's printed scorecard carries the watermark");
   assert.equal(own.after, 'none', 'after printing their scorecard, a printed page is blank again for a trainee');
+  // the README says what the 🖨 Print above does (a trainee's own scorecard prints; it doesn't print blank)
+  assert.doesNotMatch(require('node:fs').readFileSync(require('node:path').join(__dirname, '../../README.md'), 'utf8'), /(scorecard|My Performance)[^.;]{0,40}prints (a )?blank/i, "README.md still says a trainee's own scorecard prints blank");
   // The day still works (clicks go through the watermark), and a slide image can't be saved from its menu or dragged out.
   await p.click('#day-1 .module-start-btn');
   await p.waitForSelector('.obj-list li');
