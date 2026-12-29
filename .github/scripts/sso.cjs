@@ -47,6 +47,22 @@ const ticket = (t, secret = SECRET) => { const p = b64u(JSON.stringify(t)); retu
   r = await call(base, '/api/auth/portal', { ticket: aT });
   assert.equal(r.status, 401); assert.equal(r.j.code, 'used', 'an admin ticket works once');
 
+  // The Portal's contract (COURSE-PROGRAMS.md): a trainee ticket works once, a ticket made for another program is refused,
+  // and a trainee on access:blocked is signed in no more and leaves every list.
+  const tT = ticket({ first: 'Sam', last: 'Lee', b: 'B100926', p: 'LIEN VERIFICATION', exp: exp() });
+  r = await call(base, '/api/auth/portal', { ticket: tT }); assert.equal(r.status, 200, JSON.stringify(r.j));
+  r = await call(base, '/api/auth/portal', { ticket: tT }); assert.equal(r.j.code, 'used', 'a trainee ticket works once');
+  r = await call(base, '/api/auth/portal', { ticket: ticket({ first: 'Sam', last: 'Lee', b: 'B100926', p: 'HEALTH SUBRO', exp: exp() }) });
+  assert.equal(r.status, 401); assert.equal(r.j.code, 'audience', 'a ticket for another program is refused');
+  r = await call(Object.assign({}, base, { SSO_REQUIRE_AUDIENCE: '1' }), '/api/auth/portal', { ticket: ticket({ first: 'Sam', last: 'Lee', b: 'B100926', exp: exp() }) });
+  assert.equal(r.j.code, 'audience', 'SSO_REQUIRE_AUDIENCE=1 refuses a ticket with no audience');
+  store.set('lv:access:blocked', JSON.stringify({ ids: { 'sam-lee--b100926': { why: 'offboarded' } } }));
+  r = await call(base, '/api/auth/portal', { ticket: ticket({ first: 'Sam', last: 'Lee', b: 'B100926', p: 'LIEN VERIFICATION', exp: exp() }) });
+  assert.equal(r.status, 403); assert.equal(r.j.code, 'access-offboarded', 'a blocked trainee is refused');
+  r = await call(base, '/api/storage/list', { prefix: 'trainee:' }, aTok);
+  assert.ok(!JSON.stringify(r.j).includes('sam-lee--b100926'), 'a blocked trainee leaves the lists');
+  store.delete('lv:access:blocked');
+
   r = await call(base, '/api/auth/trainee', { name: 'Jane Doe', batch: 'B100926' });
   assert.equal(r.status, 403); assert.equal(r.j.error, 'portal-required');
 
@@ -95,6 +111,33 @@ const ticket = (t, secret = SECRET) => { const p = b64u(JSON.stringify(t)); retu
       r = await call(base, '/api/storage/list', { prefix: 'trainee:' }, aTok2); assert.equal(r.status, 200, 'an admin active at hour 7 is still signed in at hour 9');
       at(7 + 9); assert.equal((await own(tTok2)).status, 401, '9 hours after the last renewal: signed out');
     } finally { Date.now = realNow; }
+  }
+  // 🚫 Remove access (archived) or a rejection ends the trainee's session at once: their token, its renewal, a fresh
+  // Portal ticket and the name + batch renewal are all refused; Restore access lets them back in.
+  {
+    const id = 'jane-doe--b100926', recKey = 'trainee:' + id;
+    r = await call(base, '/api/auth/portal', { ticket: ticket({ first: 'Jane', last: 'Doe', b: 'B100926', exp: exp() }) });
+    const live = r.j.token;
+    const get = (tok) => call(base, '/api/storage/get', { key: recKey }, tok);
+    assert.equal((await get(live)).status, 200);
+    for (const flag of ['archived', 'rejected']) {
+      const cur = JSON.parse((await get(aTok)).j.value);
+      r = await call(base, '/api/storage/set', { key: recKey, value: JSON.stringify(Object.assign({}, cur, { [flag]: true })) }, aTok); assert.equal(r.status, 200);
+      r = await get(live); assert.equal(r.status, 401, `a ${flag} trainee's session ends`); assert.equal(r.j.code, 'access-removed');
+      r = await call(base, '/api/storage/set', { key: 'progress:' + id, value: '{}' }, live); assert.equal(r.status, 401, `a ${flag} trainee cannot save`);
+      { const h = await worker.fetch(new Request('https://x/handouts/a.pdf', { headers: { Authorization: 'Bearer ' + live } }), Object.assign({ ASSETS }, base)); assert.equal(h.status, 403, `a ${flag} trainee gets no handout`); }
+      r = await call(base, '/api/auth/refresh', {}, live); assert.equal(r.status, 401, `a ${flag} trainee's session cannot be renewed`);
+      r = await call(base, '/api/checkin', {}, live); assert.equal(r.status, 401);
+      r = await call(base, '/api/auth/portal', { ticket: ticket({ first: 'Jane', last: 'Doe', b: 'B100926', exp: exp() }) });
+      assert.equal(r.status, 403, `a ${flag} trainee is not signed in from a Portal ticket`); assert.equal(r.j.code, 'access-removed');
+      r = await call(base, '/api/auth/trainee', { name: 'Jane Doe', batch: 'B100926' }, live); assert.notEqual(r.status, 200, `a ${flag} trainee cannot renew by name + batch`);
+      const back = JSON.parse((await get(aTok)).j.value); delete back.archived; delete back.rejected; back.approved = true;
+      r = await call(base, '/api/storage/set', { key: recKey, value: JSON.stringify(back) }, aTok); assert.equal(r.status, 200);
+      assert.equal((await get(live)).status, 200, `Restore access lets a ${flag} trainee back in`);
+    }
+    // a trainee with no record yet (a new registration) is not affected
+    r = await call(base, '/api/auth/portal', { ticket: ticket({ first: 'New', last: 'Person', b: 'B100926', exp: exp() }) }); assert.equal(r.status, 200);
+    r = await call(base, '/api/storage/get', { key: 'progress:new-person--b100926' }, r.j.token); assert.equal(r.status, 200);
   }
   console.log('OK: single sign-on and storage rules hold.');
 })().catch((e) => { console.error(e); process.exit(1); });

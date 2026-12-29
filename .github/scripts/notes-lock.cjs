@@ -26,9 +26,15 @@ const NO_FILE = [401, 403, 404];
 // every deck's speaker notes, as written in the repo
 const DECKS = fs.readdirSync(path.join(ROOT, 'decks'), { withFileTypes: true }).filter((e) => e.isDirectory() && fs.existsSync(path.join(ROOT, 'decks', e.name, 'notes.json'))).map((e) => e.name).sort();
 const NOTES = Object.fromEntries(DECKS.map((d) => [d, JSON.parse(fs.readFileSync(path.join(ROOT, 'decks', d, 'notes.json'), 'utf8'))]));
-// a note is "in" a text when its first 60 characters are, as written or JSON-escaped
-const probes = (n) => { const t = String(n).trim(); if (t.length < 30) return []; const s = t.slice(0, 60); return [s, JSON.stringify(s).slice(1, -1)]; };
-const leaked = (text) => { const out = []; for (const d of DECKS) NOTES[d].forEach((n, i) => { if (probes(n).some((p) => text.includes(p))) out.push(`${d} #${i + 1}`); }); return out; };
+// the deck's Slide text (text.json) is shown to trainees by design, so a note is looked for by its first 60 characters that
+// aren't also Slide text (a note that opens with its slide's own words would otherwise match the slide); a note that is all
+// Slide text is skipped
+const flat = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(flat) : []);
+const VISIBLE = Object.fromEntries(DECKS.map((d) => { const f = path.join(ROOT, 'decks', d, 'text.json'); return [d, fs.existsSync(f) ? flat(JSON.parse(fs.readFileSync(f, 'utf8'))).join('\n') : '']; }));
+const probe = (d, n) => { const t = String(n).trim(); if (t.length < 30) return null; for (let i = 0; i + 30 <= t.length; i += 10) { const s = t.slice(i, i + 60); if (!VISIBLE[d].includes(s)) return s; } return null; };
+const PROBES = Object.fromEntries(DECKS.map((d) => [d, NOTES[d].map((n) => { const s = probe(d, n); return s ? [s, JSON.stringify(s).slice(1, -1)] : []; })]));
+// a note is "in" a text when its probe is, as written or JSON-escaped
+const leaked = (text) => { const out = []; for (const d of DECKS) PROBES[d].forEach((ps, i) => { if (ps.some((p) => text.includes(p))) out.push(`${d} #${i + 1}`); }); return out; };
 
 (async () => {
   const fail = [];
