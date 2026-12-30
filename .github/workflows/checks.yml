@@ -50,3 +50,4 @@ jobs:
           node .github/scripts/no-copy.cjs http://localhost:8787/
           node .github/scripts/handouts-lock.cjs http://localhost:8787/
           node .github/scripts/notes-lock.cjs http://localhost:8787/
+          node .github/scripts/staff-lab.cjs http://localhost:8787/ "LIEN VERIFICATION" 2 d2-lv-session

@@ -558,7 +558,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 .ag-focus h4{font-size:18px;margin:8px 0 10px;}
 .ag-obj{font-size:26px;margin-bottom:24px;}
 .ag-keys{font-size:23px;row-gap:12px;column-gap:36px;}
-@media (max-width:900px){ .ag{grid-template-columns:1fr;height:auto;} .ag-keys{grid-template-columns:1fr;} }
+@media (max-width:900px){ .ag{grid-template-columns:minmax(0,1fr) !important;height:auto;} .ag-seq,.ag-focus{padding:14px !important;} .ag h3{font-size:16px;letter-spacing:.06em;} .ag-row{flex-wrap:wrap;gap:6px 12px;padding:12px 14px !important;} .ag-n{font-size:22px;min-width:32px;} .ag-t{font-size:18px;flex:1 1 60%;} .ag-tag{font-size:12px;padding:5px 12px;} .ag-focus-line,.ag-obj{font-size:19px;} .ag-keys{grid-template-columns:minmax(0,1fr);font-size:18px;} .px-doc,.px-doc b{overflow-wrap:anywhere;} }
 .adm-sc{margin:0 0 18px;} .ad-files h2{margin:0 0 4px;font-size:20px;color:var(--navy);} .ad-files .ad-bar select{min-width:280px;}
 .sa-hint{margin:14px 0 0;font-size:16px;color:#475569;}
 .kb-btn{text-decoration:none;}
@@ -612,18 +612,19 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 <link rel="stylesheet" href="/css/lsh-nexus.css?v=2026.12.04b">
 <script src="/js/portal-gate.js?v=2026.12.29"></script>
 <script src="/js/cs-decks.js?v=2026.12.29notes"></script>
-<script src="/js/cs-practice.js?v=2026.12.04sa"></script>
+<script src="/js/cs-practice.js?v=2026.12.30names"></script>
 <script src="/js/lv-practice.js?v=2026.12.03kc"></script>
 <script src="/js/cs-presenter.js?v=2026.12.29open"></script>
 <script src="/js/cs-videos.js?v=2026.11.27k"></script>
-<script src="/js/cs-scorecard.js?v=2026.11.28-std"></script>
+<script src="/js/cs-scorecard.js?v=2026.12.30-lab"></script>
 <script src="/js/cs-course.js?v=2026.12.04lab2"></script>
 <script src="/js/lsh-scorecard.js?v=2026.12.29-print"></script>
 <script src="/js/lsh-admin-shell.js?v=2026.12.03a"></script>   <!-- 🛡 Admin in the EA / PA sections -->
 <script src="/js/cs-scorecard-setup.js?v=2026.12.03-cmfeat"></script>
 <script src="/js/ln-desk-cases.js?v=2026.11.12"></script>
-<script src="/js/lsh-staff.js?v=2026.12.29a"></script>   <!-- 🧑‍💼 the self-paced staff edition: does nothing for a trainee or a trainer -->
-<script src="/js/lsh-staff-demos.js?v=2026.12.29a"></script>   <!-- 🧑‍💼 no demos in the staff edition -->
+<script src="/js/lsh-staff.js?v=2026.12.30k"></script>   <!-- 🧑‍💼 the self-paced staff edition: does nothing for a trainee or a trainer -->
+<script src="/js/lsh-staff-lab.js?v=2026.12.30b"></script>   <!-- 🧑‍💼 the Practice Lab sessions staff do in place of the demos -->
+<script src="/js/lsh-staff-demos.js?v=2026.12.30b"></script>   <!-- 🧑‍💼 no demos in the staff edition -->
 <style>html.lsh-booting #app{visibility:hidden;}
 /* 🎯 the day's Objectives (the standard in every LSH linear course): the card fills the page, everything centered,
    bigger and bolder type */
@@ -1224,7 +1225,7 @@ function statsBand(sc){
     <div class="db-stat"><b>${pc(sc.average)}</b><span>Average day score</span><small>Pass mark ${CSScore.PASS}%</small></div>
     <div class="db-stat"><b>${sc.daysDone} / ${n}</b><span>Days completed</span></div>
     <div class="db-stat"><b>${pc(pr)}</b><span>Practice &amp; simulations</span><small>${pxRun} of ${px.length} run · best scores</small></div>
-    <div class="db-stat"><b>${pc(cw)}</b><span>Lien Desk case work</span><small>Automated grader</small></div>
+    ${all.some((p) => p.kind === "case") ? `<div class="db-stat"><b>${pc(cw)}</b><span>Lien Desk case work</span><small>Automated grader</small></div>` : ""}
     <button type="button" class="db-stat db-score" onclick="goto('scorecard')"><b>${pc(sc.average)}</b><span>🏅 My Score Card</span><small>${esc(sc.result)} · ${sc.piecesPassed}/${sc.piecesTotal} graded pieces passed →</small></button>
   </aside>`;
 }

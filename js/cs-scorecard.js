@@ -31,6 +31,8 @@ function piecesOf(d, rec, prog){
   const px = (prog || {}).practice || {}, ag = (prog || {}).answerGrades || {};
   const out = [];
   d.modules.forEach((m) => {
+    // (a staff Practice Lab session added after they finished the day isn't asked of them: js/lsh-staff-demos.js)
+    if(m.since && !px[m.id] && dp.done && dp.doneAt && String(dp.doneAt) < m.since) return;
     if(m.kind === "practice") out.push({ kind: "practice", label: "Practice", title: m.title, score: px[m.id] ? px[m.id].best : null, extra: px[m.id] ? `${px[m.id].runs} run${px[m.id].runs === 1 ? "" : "s"}, last ${px[m.id].last}` : "" });
     if(m.kind === "lab") out.push({ kind: "case", label: "Case work", title: m.title, score: typeof dp.deskScore === "number" ? dp.deskScore : null, extra: "Lien Desk, automated grader" });
     if(m.kind === "questions") out.push({ kind: "questions", label: "Process questions", title: m.title, score: ag[m.id] ? ag[m.id].score : null, extra: ag[m.id] ? `${ag[m.id].covered} of ${ag[m.id].total} key concepts` : "" });

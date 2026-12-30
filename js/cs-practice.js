@@ -108,8 +108,8 @@ window.CS_PRACTICE = {
           ] },
           { t: "fields", q: "Write the request to RDG Holdings: the file name (the lien holder, then the provider), the subject line and the Tasks entry.", fields: [
             { label: "File name", re: "^med - rdg holdings(,? llc)? ?\\(metro imaging\\) - lien balance verification 11\\.26\\.2026 \\([a-z][a-z .'-]*\\)$", answer: "MED - RDG Holdings(Metro Imaging) - Lien Balance Verification 11.26.2026 (your first name)" },
-            { label: "Subject line", re: "^john doe - rdg holdings(,? llc)? - request for lien verification$", answer: "John Doe - RDG Holdings - Request for Lien Verification" },
-            { label: "Tasks tab", re: "^11/26/2026 sent lv request to rdg holdings(,? llc)?\\.? saved in meds and docs tab\\.? thank you\\.? \\([a-z][a-z .'-]*\\)$", answer: "11/26/2026 Sent LV request to RDG Holdings. Saved in Meds and Docs tab. Thank you. (your first name)" }
+            { label: "Subject line", re: "^john doe - rdg holdings(,? llc)?( ?\\(metro imaging\\))? - request for lien verification$", answer: "John Doe - RDG Holdings - Request for Lien Verification" },
+            { label: "Tasks tab", re: "^11/26/2026 sent lv request to rdg holdings(,? llc)?( ?\\(metro imaging\\))?\\.? saved in meds and docs tab\\.? thank you\\.? \\([a-z][a-z .'-]*\\)$", answer: "11/26/2026 Sent LV request to RDG Holdings. Saved in Meds and Docs tab. Thank you. (your first name)" }
           ] },
           { t: "choice", q: "It's your recorded LV demo. At 38 minutes the request is sent, but Notes and Tasks aren't logged yet. What do you do?", options: [
             { a: "Log the Notes and Tasks entries now, with the link on the filename, and finish inside 45 minutes", ok: true, fb: "Right. The request isn't done until it's logged, and the ideal time is 45 minutes: going beyond it is a significant deduction." },
@@ -514,7 +514,7 @@ window.CS_PRACTICE = {
     if(st.via) return st.via;
     const w = String(st.who || "");
     if(/e-?mail|adjuster|@/i.test(w)) return "email";
-    if(/letter|notice|eob|ledger|statement|fax|document|release|payoff|bill|invoice|form|portal|record|note\b|sheet/i.test(w)) return "doc";
+    if(/letter|notice|eob|ledger|statement|fax|document|release|payoff|bill\b|bills\b|invoice|form|portal|record|note\b|sheet/i.test(w)) return "doc";
     return "call";
   }
   function channelHtml(st){
@@ -558,7 +558,7 @@ window.CS_PRACTICE = {
     return { head, docs };
   }
   function paper(d){
-    const [ic, label] = KIND[d.kind], date = (d.lines.join(" ").match(DATE) || [""])[0];
+    const [ic, label] = KIND[d.kind], date = (d.lines.join(" ").replace(/\bDO[BLS]:? \d\d\/\d\d\/\d{4}|\bthe \d\d\/\d\d\/\d{4} crash/g, "").match(DATE) || [""])[0];
     const from = (/from ([^,:·"]+)/i.exec(d.lines[0]) || /^([^:·,']+?)(?:'s|:| ·)/.exec(d.lines[0]) || ["", d.title])[1].trim();
     const body = d.lines.map(fileLine).join("");
     if(d.kind === "email") return `<div class="pp pp-email"><div class="pp-mailh"><b>${E(from)}</b><span>${E(date || "Today")}</span><div class="pp-subj">${E(d.title)}</div><small>to me ▾</small></div><div class="pp-b">${body}</div></div>`;
@@ -655,7 +655,9 @@ window.CS_PRACTICE = {
     }
     return "";
   }
-  function fieldOk(f, v){ try{ return new RegExp(f.re, "i").test(tidy(v).replace(/\s*-\s*/g, " - ")); }catch(e){ return false; } }
+  // a name as people type it: José, Begoña and D’Angelo (a phone's apostrophe) read as Jose, Begona and D'Angelo
+  const plain = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[‘’ʼ`´]/g, "'");
+  function fieldOk(f, v){ try{ return new RegExp(f.re, "i").test(plain(tidy(v)).replace(/\s*-\s*/g, " - ")); }catch(e){ return false; } }
   function nextBtn(id){ return `<div class="px-next"><button class="btn btn-primary" type="button" onclick="CSPractice.next('${id}')">Next →</button></div>`; }
   // A figure as typed: a number, or the math (+ − × ÷, brackets; 12% is 0.12 unless the answer is itself a percent).
   function evalNum(raw, unit){
