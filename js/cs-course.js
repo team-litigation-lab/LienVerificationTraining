@@ -62,12 +62,28 @@ window.LN_COURSE = {
         { h: "The Workflow & Non-Negotiables" },
         { h: "Medical Liens: Sample Scenario & Settlement Calculation" },
         { h: "Significance & the Mainstream Process" },
-        { h: "Recorded Session: Liens, Lien Holders & Reductions" }
+        { h: "Recorded Session: Liens, Lien Holders & Reductions" },
+        { h: "LV Guide: File Names, Subject Line & Log Entries" }
       ],
       modules: [
         { id: "d1-deck", kind: "slides", deck: "lv-day1", title: "Medical Lien Balance Verification Training \u00b7 Day 1", slides: 59 },
         { id: "d1-video", kind: "video", title: "Liens, Lien Holders & Reductions",
           link: "https://drive.google.com/file/d/1rmdqifC5m_3c9FYDZkrzsUampVKmUMaY/view" },
+        // The Day 1 simulation grades the file name, subject line, Notes and Tasks entries, so their formats come first. (Day 2's LV Guide repeats them for the drill and the demo.)
+        { id: "d1-lv-formats", kind: "guide", title: "LV Guide: File Names, Subject Line & Log Entries", label: "LV Guide",
+          sections: [
+            { h: "Naming convention", rows: [
+              ["File name", "MED – Lien Holder(Provider) – Lien Balance Verification mm.dd.yyyy (your first name)"],
+              ["NPIM", "Put the doctor's name after the medical provider's name"],
+              ["Example", "MED - RDG(NPIM Dr. Fabito) - Lien Balance Verification 08.17.2022 (jane)"]
+            ] },
+            { h: "Subject line", rows: [
+              ["Format", "Name of the client - Name of the lien holder (medical provider) - Request for Lien Verification"]
+            ] },
+            { h: "Notes tab entry", preLabel: "Notes tab template", pre: "Sent filename w/o va's name. Saved in Meds and Docs tab. Thank you. (va's first name)" },
+            { h: "Tasks tab entry", preLabel: "Tasks tab template", pre: "mm/dd/yyyy Sent LV request to lien holder (medical provider). Saved in Meds and Docs tab. Thank you. (va's first name)",
+              p: "You use all four in today's Practical Simulation. Day 2 goes through the full request." }
+          ] },
         { id: "d1-sim", kind: "practice", sim: "lv1-sim", title: "Practical Simulation", label: "Simulation", note: "Work today's lesson on a case, step by step, scored out of 100." },
         { id: "d1-check", kind: "practice", sim: "lv1-check", title: "Knowledge Check", label: "Knowledge Check", note: "Questions on today's lesson, scored out of 100, with feedback on every answer." },
       ]
