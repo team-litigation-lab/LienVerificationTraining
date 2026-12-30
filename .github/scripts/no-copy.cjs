@@ -20,6 +20,14 @@ const stopped = (p, sel, type) => p.evaluate(([sel, type]) => {
   el.dispatchEvent(e); return e.defaultPrevented;
 }, [sel, type]);
 
+// 🗂 the Lien Desk's Case File: is a document's ⬇ Download / Print button there to use? (a course document stays in the
+// course: a trainee has none; a trainer does)
+const deskPrint = async (p) => {
+  await p.evaluate(() => { goto('desk'); LNDesk.tab('file'); });
+  await p.waitForSelector('.ld-doc', { state: 'attached' });
+  return p.evaluate(() => { const b = [...document.querySelectorAll('.ld-view-bar button')].find((x) => /Download \/ Print/.test(x.textContent)); return !!b && getComputedStyle(b).display !== 'none'; });
+};
+
 (async () => {
   const browser = await chromium.launch();
   const errors = [];
@@ -63,6 +71,8 @@ const stopped = (p, sel, type) => p.evaluate(([sel, type]) => {
   assert.notEqual(own.shown || 'none', 'none', 'a trainee printing their own scorecard gets it on paper');
   assert.notEqual(own.mark, 'none', "a trainee's printed scorecard carries the watermark");
   assert.equal(own.after, 'none', 'after printing their scorecard, a printed page is blank again for a trainee');
+  // the README says what the 🖨 Print above does (a trainee's own scorecard prints; it doesn't print blank)
+  assert.doesNotMatch(require('node:fs').readFileSync(require('node:path').join(__dirname, '../../README.md'), 'utf8'), /(scorecard|My Performance)[^.;]{0,40}prints (a )?blank/i, "README.md still says a trainee's own scorecard prints blank");
   // The day still works (clicks go through the watermark), and a slide image can't be saved from its menu or dragged out.
   await p.click('#day-1 .module-start-btn');
   await p.waitForSelector('.obj-list li');
@@ -87,6 +97,11 @@ const stopped = (p, sel, type) => p.evaluate(([sel, type]) => {
   await p.keyboard.press('Control+V');
   assert.equal(await p.inputValue('#ldBody'), 'Lien first. Lien first. ', 'an e-mail takes typing, copy and paste');
 
+  // 🗂 a Lien Desk document has no ⬇ Download / Print for a trainee, and LNDesk.print() doesn't print it (no blank page)
+  assert.equal(await deskPrint(p), false, 'a trainee sees no Download / Print on a Lien Desk document');
+  assert.equal(await p.evaluate(() => { const w = document.querySelector('.ld-doc').contentWindow, p0 = w.print; let called = false;
+    w.print = () => { called = true; }; LNDesk.print(); w.print = p0; return called; }), false, "LNDesk.print() doesn't print a course document for a trainee");
+
   // Log out lifts it.
   await p.evaluate(() => logout());
   await p.waitForFunction(() => window.state && state.view === 'login');
@@ -108,6 +123,7 @@ const stopped = (p, sel, type) => p.evaluate(([sel, type]) => {
   await a.click('.nav button:has-text("Admin")');
   await a.waitForFunction(() => state.view === 'admin');
   assert.equal(await mark(a), '', 'a trainer in Admin has no watermark');
+  assert.equal(await deskPrint(a), true, 'a trainer sees Download / Print on a Lien Desk document');
   await actx.close();
 
   await browser.close();
